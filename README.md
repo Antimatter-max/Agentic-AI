@@ -1,7 +1,7 @@
 # Agentic AI Engineering - my course work (CRP 2026)
 
 My solutions to the BITS Pilani Dubai **Agentic AI Engineering** course
-([course repo](https://github.com/wxavierp/agentic-ai-crp2026)), plus my capstone,
+([course repo](https://github.com/wxavierp/agentic-ai-crp2026), which also has the student handout PDF), plus my capstone,
 the **UAE Trip Planner** agent.
 
 The folder layout copies the course exactly. Each `skeleton/` file is completed in

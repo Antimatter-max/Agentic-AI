@@ -50,10 +50,15 @@ class ToolAgent:
         messages = ([{"role": "system", "content": self.system}] if self.system else []) + \
                    [{"role": "user", "content": goal}]
         for step in range(1, MAX_STEPS + 1):
-            # TODO 1: result = self.client.chat(...); if not result.wants_tools: return it;
-            #         else append result.raw_message and run each tool call, appending a
-            #         {"role":"tool","tool_call_id":...,"content":...} message.
-            pass
+            result = self.client.chat(messages, tools=self.schemas)
+            if not result.wants_tools:          # no tool requested -> final answer
+                return result.text
+            messages.append(result.raw_message)  # keep the request in memory
+            for call in result.tool_calls:
+                out = self._run_tool(call)
+                print(f"[step {step}] {call.name}({call.arguments}) -> {out}")
+                messages.append({"role": "tool", "tool_call_id": call.id,
+                                 "content": str(out)})
         return "Stopped: reached the tool-step limit."
 
 
@@ -153,7 +158,9 @@ def build_agent():
     agent = ToolAgent(system="You are a helpful assistant with tools for weather, elevation "
                              "and triggering automations. Use the right tool(s), one step at "
                              "a time, then answer.")
-    # TODO 2: register get_current_temperature, get_elevation AND trigger_workflow.
+    agent.register(get_current_temperature, TEMP_SCHEMA)
+    agent.register(get_elevation, ELEV_SCHEMA)
+    agent.register(trigger_workflow, TRIGGER_SCHEMA)
     return agent
 
 
@@ -164,6 +171,14 @@ def failure_suite():
     print("temp nonsense     ->", get_current_temperature("zzzxqwmadeupcity"))
     print("elev nonsense     ->", get_elevation("zzzxqwmadeupcity"))
     print("workflow blank    ->", trigger_workflow(""))
+    # My additions: bad types and an unknown tool name must also come back as sentences.
+    print("workflow bad body ->", trigger_workflow("email_summary", payload="not a dict"))
+    print("elev non-string   ->", get_elevation(42))
+    agent = build_agent()
+    class _Call: name, arguments = "delete_everything", {}
+    print("unknown tool      ->", agent._run_tool(_Call()))
+    _Call.name, _Call.arguments = "get_elevation", {"town": "Dubai"}
+    print("wrong arg name    ->", agent._run_tool(_Call()))
     print("--- end suite ---\n")
 
 

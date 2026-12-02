@@ -14,6 +14,14 @@ import datetime as dt, json, os, sys, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 os.environ.setdefault("WEATHER_MODE", "mock")
+try:
+    from dotenv import load_dotenv
+    load_dotenv(os.path.join(HERE, ".env")) or load_dotenv(os.path.join(os.path.dirname(HERE), ".env"))
+except ImportError:
+    pass
+# Evals run many tasks back to back: a smaller model keeps them under Groq's free rate limit.
+if os.getenv("EVAL_LLM_MODEL"):
+    os.environ["LLM_MODEL"] = os.environ["EVAL_LLM_MODEL"]
 from kit_eval import run_eval
 from project import make_agent
 

@@ -40,7 +40,7 @@ STAMP = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
 def write(path, text):
     with open(path, "w", encoding="utf-8") as f:
         f.write(f"# generated {STAMP} by evidence/make_live_evidence.py "
-                f"(model: {os.getenv('GROQ_MODEL', 'groq default')}, embeddings: {os.getenv('EMBED_PROVIDER', 'local')})\n{text}")
+                f"(model: {os.getenv('LLM_MODEL', 'provider default')}, embeddings: {os.getenv('EMBED_PROVIDER', 'local')})\n{text}")
     print("wrote", os.path.relpath(path, HERE))
 
 
@@ -98,9 +98,17 @@ def retrieval():
 
 # ------------------------------------------------------------------ golden tasks
 def golden():
-    import run_eval
-    _, out = captured(run_eval.main, [])
-    write(os.path.join(S20, "golden.txt"), out)
+    keep = os.environ.get("LLM_MODEL")
+    import run_eval                                   # switches LLM_MODEL to EVAL_LLM_MODEL
+    os.environ["LLM_MODEL"] = os.getenv("EVAL_LLM_MODEL") or keep or ""
+    try:
+        _, out = captured(run_eval.main, [])
+        write(os.path.join(S20, "golden.txt"), out)
+    finally:                                          # the demo runs go back to the main model
+        if keep:
+            os.environ["LLM_MODEL"] = keep
+        else:
+            os.environ.pop("LLM_MODEL", None)
 
 
 # ------------------------------------------------------------------ one full run through the roles

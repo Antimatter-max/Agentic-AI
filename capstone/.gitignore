@@ -1,0 +1,5 @@
+# runtime state (rebuilt or personal)
+index/
+bookings.json
+journal.json*
+memory.json*

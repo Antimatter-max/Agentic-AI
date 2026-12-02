@@ -23,7 +23,7 @@ sys.path.append(os.path.join(HERE, ".."))          # Week 5/utils/llm_client.py 
 from utils.llm_client import LLMClient
 
 chunks = json.load(open(os.path.join(HERE, "data", "chunks.json")))      # [{"id": ..., "text": ...}, ...]
-client = LLMClient(provider="openai")
+client = LLMClient(provider=os.getenv("EMBED_PROVIDER", "openai"))   # mine: EMBED_PROVIDER=local (Groq has no embeddings)
 INDEX_FILE = os.path.join(HERE, "chunks.faiss")
 
 
@@ -39,7 +39,9 @@ vectors = embed([c["text"] for c in chunks])
 # HINT:  faiss.normalize_L2(vectors)                    # scale every row to length 1 (then inner product = cosine)
 #        index = faiss.IndexFlatIP(vectors.shape[1])    # IP = inner product; Flat = compare with every vector
 #        index.add(vectors)
-index = None
+faiss.normalize_L2(vectors)                     # length 1 -> inner product IS cosine
+index = faiss.IndexFlatIP(vectors.shape[1])     # exact search: compare with every vector (fine for 84)
+index.add(vectors)
 
 if index is None:
     sys.exit("TODO 1 is not done yet: open 01_faiss.py, find '# TODO 1', read the HINT.")
@@ -49,6 +51,8 @@ print("Step 1: the index holds", index.ntotal, "vectors")
 # TODO 2 - save the index to INDEX_FILE, then load it back into `index`.
 # HINT:  faiss.write_index(index, INDEX_FILE)
 #        index = faiss.read_index(INDEX_FILE)
+faiss.write_index(index, INDEX_FILE)
+index = faiss.read_index(INDEX_FILE)            # prove the saved file works on its own
 
 print("Step 2: saved and loaded again:", index.ntotal, "vectors")
 
@@ -60,7 +64,11 @@ def search(question, k=3):
     #        faiss.normalize_L2(q)
     #        scores, rows = index.search(q, k)       # scores FIRST, row numbers SECOND (both have one line per question: use scores[0], rows[0])
     #        row r means chunks[r]: return [(chunks[r]["id"], float(s)) for s, r in zip(scores[0], rows[0])]
-    return []
+    q = embed([question])
+    faiss.normalize_L2(q)
+    scores, rows = index.search(q, k)
+    # FAISS only knows row numbers; MY list says what row r is. -1 means "no row" (k > size).
+    return [(chunks[r]["id"], float(s)) for s, r in zip(scores[0], rows[0]) if r >= 0]
 
 
 print("\nStep 3: search")
@@ -90,4 +98,5 @@ with gr.Blocks(title="FAISS search") as app:
     gr.Button("Search", variant="primary").click(run_search, box, table)
     gr.Examples(["Can I get my money back?", "E-4210", "How do I reset my password?", "Falcon S2 Pro warranty", "PN-30147"], inputs=box, fn=run_search, outputs=table, run_on_click=True)
 
-app.launch(inbrowser=True)                    # opens in your browser: http://127.0.0.1:7860
+if os.getenv("NO_APP") != "1":                # mine: NO_APP=1 for a terminal-only run
+    app.launch(inbrowser=True)                    # opens in your browser: http://127.0.0.1:7860

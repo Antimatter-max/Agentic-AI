@@ -66,7 +66,9 @@ def retry_message(question, notes, draft, problems):
     # TODO 2 - start from first_message(...), then add the last draft and the Reviewer's problems, and ask for a new reply.
     # HINT:  first_message(question, notes) + "\n\nYour last draft:\n" + draft
     #        + "\n\nThe reviewer found these problems:\n- " + "\n- ".join(problems) + "\n\nWrite the reply again and fix them."
-    return first_message(question, notes)
+    return (first_message(question, notes) + "\n\nYour last draft:\n" + (draft or "")
+            + "\n\nThe reviewer found these problems:\n- " + "\n- ".join(problems or ["(none given)"])
+            + "\n\nWrite the reply again and fix them.")
 
 
 # ---- TODO 1: the stop rule ---------------------------------------------------------------------
@@ -76,7 +78,10 @@ def after_review(state):
     # HINT:  if state["approved"] or state["rounds"] >= MAX_ROUNDS:
     #            return "done"
     #        return "write"
-    return "done"
+    # >= not ==: if rounds ever skips past MAX_ROUNDS, == would loop forever.
+    if state.get("approved") or state.get("rounds", 0) >= MAX_ROUNDS:
+        return "done"
+    return "write"
 
 
 # ---- The graph (ready for you) -----------------------------------------------------------------
@@ -181,4 +186,5 @@ with gr.Blocks(title="Review loop") as app:
     gr.Button("Run the loop", variant="primary").click(run_loop, [box, picky_box], [rounds_box, final_box, stop_box])
     gr.Examples([[q, False] for q in EASY] + [[EASY[0], True]], inputs=[box, picky_box])
 
-app.launch(inbrowser=True)
+if os.getenv("NO_APP") != "1":                # mine: NO_APP=1 for a terminal-only run
+    app.launch(inbrowser=True)

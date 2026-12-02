@@ -30,7 +30,7 @@ from utils.llm_client import LLMClient
 
 chunks = json.load(open(os.path.join(HERE, "data", "chunks.json")))
 questions = json.load(open(os.path.join(HERE, "data", "questions.json")))    # [{"question":..., "answer": chunk id}]
-client = LLMClient(provider="openai")
+client = LLMClient(provider=os.getenv("EMBED_PROVIDER", "openai"))   # mine: EMBED_PROVIDER=local (Groq has no embeddings)
 IDS = [c["id"] for c in chunks]
 TEXT = {c["id"]: c["text"] for c in chunks}
 
@@ -68,7 +68,7 @@ def recall_at_3(search):
     #            if item["answer"] in search(item["question"])[:3]:
     #                hits += 1
     #        return hits
-    return 0
+    return sum(1 for item in questions if item["answer"] in search(item["question"])[:3])
 
 
 print("Step 1: vector search alone finds", recall_at_3(vector_only), "of 10")
@@ -85,7 +85,8 @@ def keyword_score(question, text):
     # HINT:  q = set(words(question))        # set() removes repeats
     #        t = set(words(text))
     #        return len(q & t) / len(q)      # q & t = the words in BOTH. Example: 'falcon s2 warranty', text has falcon and s2 -> 2 of 3 -> 0.67
-    return 0
+    q, t = set(words(question)), set(words(text))
+    return len(q & t) / len(q) if q else 0.0     # a question of only stop-words scores 0, not a crash
 
 
 print("\nStep 2: keyword_score('falcon s2 warranty', ...)")
@@ -104,7 +105,9 @@ def rerank(question, weight=0.25, candidates=10):
     #            scored.append((mixed, chunk_id))
     #        scored.sort(reverse=True)                                  # biggest mixed score first
     #        return [chunk_id for _, chunk_id in scored]
-    return vector_only(question)
+    found = vector_search(question, candidates)
+    scored = sorted((((1 - weight) * v + weight * keyword_score(question, TEXT[cid])), cid) for cid, v in found)
+    return [cid for _, cid in reversed(scored)]
 
 
 print("\nStep 3: re-ranked (weight 0.25) finds", recall_at_3(rerank), "of 10")
@@ -121,6 +124,9 @@ print("\nStep 4: weight on keywords | hits in top 3")
 # HINT:  for weight in [0, 0.25, 0.5, 0.75, 1.0]:
 #            hits = recall_at_3(lambda question: rerank(question, weight))      # lambda = a tiny function with the weight filled in
 #            print("   %.2f  |  %d of 10" % (weight, hits))
+for weight in [0, 0.25, 0.5, 0.75, 1.0]:
+    hits = recall_at_3(lambda question: rerank(question, weight))
+    print("   %.2f  |  %d of 10" % (weight, hits))
 
 # Think about it, then answer in the chat (one sentence):
 #   Which question got WORSE when keywords counted more, and why?
@@ -150,4 +156,5 @@ with gr.Blocks(title="Re-rank search") as app:
     gr.Button("Search", variant="primary").click(run_search, [box, weight], [vector_table, rerank_table])
     gr.Examples(["Can I get my money back?", "E-4210", "How do I reset my password?", "Falcon S2 Pro warranty", "PN-30147"], inputs=box)
 
-app.launch(inbrowser=True)                    # opens in your browser: http://127.0.0.1:7860
+if os.getenv("NO_APP") != "1":                # mine: NO_APP=1 for a terminal-only run
+    app.launch(inbrowser=True)                    # opens in your browser: http://127.0.0.1:7860

@@ -66,7 +66,8 @@ def write_node(state):
     #          and return the reply, and the path with "write" added.
     # HINT:  reply = writer(state["question"], state["notes"])
     #        return {"reply": reply, "path": state["path"] + ["write"]}
-    return {"reply": "TODO 1 is not done yet", "path": state["path"] + ["write"]}
+    reply = writer(state["question"], state["notes"])
+    return {"reply": reply, "path": state["path"] + ["write"]}
 
 
 # ---- TODO 2: draw the graph --------------------------------------------------------------------
@@ -77,7 +78,12 @@ graph = StateGraph(State)
 #        graph.set_entry_point("research")
 #        graph.add_edge("research", "write")
 #        graph.add_edge("write", END)
-workflow = None                                     # replace with:  graph.compile()  (after your lines above)
+graph.add_node("research", research_node)
+graph.add_node("write", write_node)
+graph.set_entry_point("research")
+graph.add_edge("research", "write")
+graph.add_edge("write", END)
+workflow = graph.compile()
 
 if workflow is None:
     sys.exit("TODO 2 is not done yet: add the nodes and edges, then  workflow = graph.compile()")
@@ -135,4 +141,5 @@ with gr.Blocks(title="Support graph") as app:
     gr.Button("Run the graph", variant="primary").click(run_graph, box, [path_box, notes_box, reply_box])
     gr.Examples(TESTS, inputs=box)
 
-app.launch(inbrowser=True)
+if os.getenv("NO_APP") != "1":                # mine: NO_APP=1 for a terminal-only run
+    app.launch(inbrowser=True)

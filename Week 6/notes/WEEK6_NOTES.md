@@ -41,9 +41,15 @@ uses `FastMCP` from **mcp 1.x**, so install `"mcp<2"` (2.x renamed it).
 - `18_measure.py`: `routed_right` (no expected route = pass, otherwise the last step of the path),
   `is_grounded` ("I don't know" and a citation-free hand-off count as grounded; otherwise every
   cited id must be in the search results), `escalated_right` (escalated == must_escalate).
-  > Fill in from the live run: routing _/6, grounded _/6, escalation _/6, seconds _.
-  > Offline, a scripted stand-in that always says "warranty" exercises the code paths only;
-  > the numbers mean something only with the real model.
+  Live run (Groq gpt-oss-120b, stand-in embeddings): **routing 5/6, grounded 5/6, escalation 5/6**,
+  4.7 s for all six. Verdict: do not ship.
+  - G6 ("asked twice ... been ignored") went to warranty, so it was neither routed nor escalated
+    right: the supervisor saw "warranty" and missed the complaint. Fix I would make: a code rule
+    before the model ("asked twice", "ignored", "complaint" -> escalate), as the capstone does.
+  - G1 was marked not grounded because gpt-oss cites with 【id】 brackets, not [id]. That was a
+    grader bug: `is_grounded` (and Week 5 `cited_ids`) now accept both.
+  - G5 passed as an abstention but replied "I don't know. Two sentences.": the style line of the
+    prompt leaked into the answer. The rule should say "otherwise answer in at most two sentences".
 
 **Would I ship it?** Only if escalation is 6/6: routing and grounding mistakes are visible.
 **Which failure would a customer notice first, and which would we never find out about?**

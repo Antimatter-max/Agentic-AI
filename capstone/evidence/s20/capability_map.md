@@ -46,7 +46,10 @@ Both "before" files are produced by the same code with only that repair switched
 - **Smallest change:** `roles.route` applies cheap code rules before asking the model ("book" with a
   hand-off or an item id -> booker; visa/bag/refund/offer words -> researcher), and `parse_handoff`
   strips markdown before parsing. Item ids with Unicode hyphens (written with non-breaking hyphens) are normalised.
-- **After:** `test_roles_route_and_fence` covers all three cases offline; `run_proof.txt` is the live re-run.
+- **After** (`run_proof.txt`, live): "Book those for me." now reaches the booker and the baggage
+  question reaches the researcher, which cites `[02_baggage#1]` (95 AED per 20 kg). The same run showed
+  two smaller faults, fixed in the next commit: the parser also stripped underscores (`totalaed`), and
+  the booker asked the user to confirm instead of calling `book_item`, so the gate was not exercised.
 
 ## Whole-project run
 `run_proof.txt` **(live)**: plan a Muscat trip (planner role, tool calls, HANDOFF note) -> "book those"

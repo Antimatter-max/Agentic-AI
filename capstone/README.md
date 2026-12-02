@@ -45,14 +45,15 @@ python evidence/make_live_evidence.py    # regenerate the live evidence files (n
 | Measure | Value | Source |
 |---|---|---|
 | Offline tests | 17/17 | `tests/test_offline.py` |
-| Golden tasks (live, gpt-oss-20b) | 6 of 8: G7 fails (see below), G8 fails as designed | `evidence/s20/golden.txt` |
+| Golden tasks (live, gpt-oss-20b) | 5 of 8 on the latest code (6 of 8 one commit earlier): G3 and G7 fail on the stand-in embedder, G8 as designed | `evidence/s20/golden.txt` |
 | Golden tasks (live, gpt-oss-120b) | 5 of 8 | `evidence/s20/golden_120b.txt` |
 | Retrieval recall@3 | 10 of 10, but with the offline hash embedder (the run could not download the local model) | `evidence/s13_retrieval.txt` |
 | Trace | link | `evidence/s20/trace_link.txt` |
 
-G7 (partner offers) failed on both models: with the hash embedder the search found nothing above
-MIN_SCORE, and the 120b answered without searching. The system prompt now requires a
-`search_travel_policy` call for offers and policy questions; re-check on real embeddings.
+G3 and G7 need the knowledge base. In the live runs the network blocked the local embedding model,
+so the offline hash embedder was used and the search returned nothing above MIN_SCORE for "indoor
+plan in Salalah" and "partner offers". The agent now does call `search_travel_policy` for them (the
+120b used to answer without searching). Re-run with `EMBED_PROVIDER=local` before quoting a score.
 
 Mock data: flights and hotels are deterministic stand-ins (prices in AED, OMR, QAR and BHD on
 purpose). Weather is the real Open-Meteo API (`WEATHER_MODE=mock` for evals). Nothing real is booked.

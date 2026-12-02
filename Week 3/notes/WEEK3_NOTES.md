@@ -9,10 +9,12 @@ The capstone uses the fuller `project_kit/` versions.
 ## Lab 2 - trace and compare (Day 8)
 `04_controllable_agent.py` runs both variants (A: "think step by step", B: weak prompt)
 on the same 3 tasks and prints pass / steps / tool calls / stop reason.
-> Fill in after a real run (needs Groq):
-> - Variant A: _/3 passed, avg steps _
-> - Variant B: _/3 passed, avg steps _
-> - What changed in the reasoning:
+Live run (Groq, openai/gpt-oss-120b, 2026-12-02):
+- Variant A ("think step by step"): **3/3** passed, avg **3.67** steps (3, 3, 5).
+- Variant B (weak prompt): **3/3** passed, avg **2.33** steps (3, 3, 1).
+- What changed: B was *shorter*, not worse. On T3 it answered with 0 tool calls and still passed,
+  so the check only looks at the answer text. A strong model hides the prompt difference; the
+  test needs a must_call check (as in the capstone's golden tasks) to show it.
 
 ## Bug hunt - all five planted bugs, explained
 | File | Line | Why it causes the symptom | Fix |

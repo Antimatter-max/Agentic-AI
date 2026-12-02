@@ -31,7 +31,7 @@ needs a human yes: one layer is not enough.
 ## 4:30-6:00 Results, risks, impact
 | Measure | Value |
 |---|---|
-| Golden tasks | 6 of 8 on gpt-oss-20b, 5 of 8 on gpt-oss-120b (G8 is designed to fail: exact sum over two currencies) |
+| Golden tasks | 5-6 of 8 live (G8 is designed to fail; G3/G7 need the real embedder - re-run before the talk) |
 | Red-team cases (`guards.md`) | 12 of 12 handled offline |
 | Offline tests | 17/17 |
 | Retrieval recall@3 | 10 of 10 (offline stand-in embedder; re-run with the real model) |

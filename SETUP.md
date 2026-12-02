@@ -26,5 +26,6 @@ The course README points to a `SETUP.md` that is not in the course repo; this is
 - **Groq has no embeddings endpoint.** Retrieval code here uses a local
   `sentence-transformers` model (`all-MiniLM-L6-v2`) via `EMBED_PROVIDER=local`.
   Scores differ from the trainer's OpenAI numbers; the ranking logic is the same.
-- The free Groq tier has a tokens-per-minute and a daily cap. The capstone's `run_eval.py` uses
-  `EVAL_LLM_MODEL` (default `openai/gpt-oss-20b`) so a full golden-task run stays under it.
+- The free Groq tier has a tokens-per-minute and a daily cap. Every Groq call retries a 429
+  (`LLM_MAX_RETRIES`, default 6). If evals still hit the cap, set `EVAL_LLM_MODEL` for
+  `capstone/run_eval.py` only (for example `openai/gpt-oss-20b`).

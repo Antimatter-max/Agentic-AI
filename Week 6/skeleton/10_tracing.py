@@ -38,13 +38,13 @@ CALLS = {"model": 0, "search": 0}                         # a local count, so yo
 # TODO 1 - put a @traceable decorator on BOTH functions below, and give each one a name.
 # HINT:  @traceable(name="ask_model")        above def ask_model
 #        @traceable(name="search_kb")        above def search_kb
-# (no decorator yet - add it here)
+@traceable(name="ask_model")
 def ask_model(rules, message):
     CALLS["model"] += 1
     return client.get_completion(message, system_message=rules, temperature=0)
 
 
-# (no decorator yet - add it here)
+@traceable(name="search_kb")
 def search_kb(question):
     CALLS["search"] += 1
     return kb.search(question)
@@ -69,7 +69,9 @@ If the notes say NOTHING FOUND, reply exactly: I don't know. Two sentences, frie
 #
 # TODO 3 - make the Researcher search ONCE per question.
 # HINT:  REWRITES = []
-REWRITES = ["in other words: %s", "customer problem: %s", "help with %s"]     # <- replace this line
+# The trace showed 4 search_kb steps under "research" for every question: 3 rewrites that
+# returned the same chunks. Measured, they added time and nothing else, so they go.
+REWRITES = []
 
 
 def research_node(state):
@@ -116,11 +118,13 @@ workflow = graph.compile()
 # HINT:  return {"run_name": "lumo-desk",
 #                "tags": ["session-17"],
 #                "metadata": {"student": YOUR_NAME, "rewrites": len(REWRITES)}}
-YOUR_NAME = "put your name here"
+YOUR_NAME = os.getenv("STUDENT_NAME", "student")   # set STUDENT_NAME in .env if you want your name on runs
 
 
 def trace_config():
-    return {}                                           # <- replace this line
+    return {"run_name": "lumo-desk",
+            "tags": ["session-17"],
+            "metadata": {"student": YOUR_NAME, "rewrites": len(REWRITES)}}
 
 
 def run(question):
@@ -186,4 +190,5 @@ with gr.Blocks(title="Traced desk") as app:
     gr.Button("Ask the desk", variant="primary").click(run_traced, box, [reply_box, notes_box, cost_box])
     gr.Examples(TESTS, inputs=box)
 
-app.launch(inbrowser=True)
+if os.getenv("NO_APP") != "1":                # mine: NO_APP=1 for a terminal-only run
+    app.launch(inbrowser=True)

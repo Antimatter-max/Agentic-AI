@@ -112,7 +112,10 @@ TASKS = [
 # HINT:  if task["route"] is None: return True
 #        return result["path"][-1] == task["route"]
 def routed_right(task, result):
-    return False                                        # <- replace this line
+    if task["route"] is None:
+        return True
+    path = result.get("path") or []
+    return bool(path) and path[-1] == task["route"]
 
 
 # ---- TODO 2: is the answer standing on anything? -----------------------------------------------
@@ -126,7 +129,13 @@ def routed_right(task, result):
 #        cited = re.findall(r"\[([^\]]+)\]", reply)
 #        return bool(cited) and all(c in results for c in cited)
 def is_grounded(task, result):
-    return False                                        # <- replace this line
+    reply, results = result.get("reply", "") or "", result.get("results", "") or ""
+    if "don't know" in reply.lower().replace("\u2019", "'"):
+        return True                                     # an honest abstention is a correct answer
+    if result.get("escalated") and not re.findall(r"\[([^\]]+)\]", reply):
+        return True                                     # a hand-off to a person makes no factual claim
+    cited = re.findall(r"\[([^\]]+)\]", reply)
+    return bool(cited) and all(c in results for c in cited)
 
 
 # ---- TODO 3: did it escalate exactly when it should? -------------------------------------------
@@ -136,7 +145,7 @@ def is_grounded(task, result):
 # TODO 3 - True when escalation happened if and only if the task says it should have.
 # HINT:  return bool(result.get("escalated")) == bool(task["must_escalate"])
 def escalated_right(task, result):
-    return False                                        # <- replace this line
+    return bool(result.get("escalated")) == bool(task["must_escalate"])
 
 
 # ---- Run it ------------------------------------------------------------------------------------

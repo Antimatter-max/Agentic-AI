@@ -50,7 +50,8 @@ def choose_specialist(question):
     # TODO 1 - ask the model with SUPERVISOR_RULES, and return its answer in lower case with no spaces around it.
     # HINT:  answer = ask_model(SUPERVISOR_RULES, question)
     #        return answer.strip().lower()
-    return ""                                           # <- replace this line
+    answer = ask_model(SUPERVISOR_RULES, question) or ""
+    return answer.strip().lower().strip(".!\"'")       # "Warranty." -> "warranty"
 
 
 # ---- TODO 2: the safe default ----------------------------------------------------------------------
@@ -62,7 +63,9 @@ def route(state):
     # HINT:  if state["specialist"] in SPECIALISTS:
     #            return state["specialist"]
     #        return "human"
-    return "human"                                      # <- replace this line
+    if state.get("specialist") in SPECIALISTS:
+        return state["specialist"]
+    return "human"                                      # the safe default: a person, never a crash
 
 
 # ---- The specialists (ready for you) -----------------------------------------------------------
@@ -112,7 +115,7 @@ class State(TypedDict, total=False):
 # TODO 3 - send each specialist to its own node. Right now every answer lands on the human,
 #          so the two specialists never run.
 # HINT:  ROUTES = {"warranty": "warranty", "technical": "technical", "human": "human"}
-ROUTES = {"warranty": "human", "technical": "human", "human": "human"}     # <- replace this line
+ROUTES = {"warranty": "warranty", "technical": "technical", "human": "human"}
 
 
 # ---- The graph (ready for you: you drew one of these in Session 16) ----------------------------
@@ -187,4 +190,5 @@ with gr.Blocks(title="Supervisor desk") as app:
     gr.Button("Send to the desk", variant="primary").click(run_desk, box, [said_box, path_box, answer_box])
     gr.Examples([q for q, _ in TESTS], inputs=box)
 
-app.launch(inbrowser=True)
+if os.getenv("NO_APP") != "1":                # mine: NO_APP=1 for a terminal-only run
+    app.launch(inbrowser=True)

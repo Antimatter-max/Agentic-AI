@@ -47,9 +47,12 @@ ORDERS = {                                               # a stand-in for the or
 #        and a docstring like:
 #        """Search the Lumo product knowledge base. Returns the best matching passages, each tagged
 #        with its [id]. Use it for questions about products, warranties, delivery and error codes."""
-# (no decorator yet - add it here)
-def search_knowledge(question: str, top_k: int) -> str:              # <- TODO 3 is about this line
-    """TODO 1: describe this tool."""
+@mcp.tool()
+def search_knowledge(question: str, top_k: int = 3) -> str:          # TODO 3: optional, default lives here
+    """Search the Lumo product knowledge base and return the best matching passages, each tagged with
+    its [id]. Use it for questions about products, warranties, returns, delivery times and error codes.
+    Not for the status of a specific order - use check_order_status for that."""
+    top_k = max(1, min(int(top_k), 10))                               # a caller cannot ask for 10,000
     found = kb.search(question, k=top_k)
     if not found:
         return "NO_MATCH"
@@ -74,9 +77,13 @@ def search_knowledge(question: str, top_k: int) -> str:              # <- TODO 3
 # HINT:  @mcp.tool()
 #        """Look up the delivery status of one Lumo order by its order id, for example LM-1001.
 #        Use this for "where is my order" questions. It cannot answer questions about products."""
-# (no decorator yet - add it here)
+@mcp.tool()
 def check_order_status(order_id: str) -> str:
-    """TODO 2: describe this tool."""
+    """Look up the delivery status of ONE Lumo order by its order id, for example LM-1001.
+    Use this for "where is my order" questions when the customer gives an order id.
+    It cannot answer questions about products or policies."""
+    if not isinstance(order_id, str) or not order_id.strip():
+        return "NO_SUCH_ORDER: an order id like LM-1001 is needed"
     found = ORDERS.get(order_id.strip().upper())
     if not found:
         return "NO_SUCH_ORDER: there is no order %s" % order_id

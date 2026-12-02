@@ -23,7 +23,7 @@ sys.path.append(os.path.join(HERE, ".."))          # Week 5/utils/llm_client.py 
 from utils.llm_client import LLMClient
 
 chunks = json.load(open(os.path.join(HERE, "data", "chunks.json")))
-client = LLMClient(provider="openai")
+client = LLMClient(provider=os.getenv("EMBED_PROVIDER", "openai"))   # mine: EMBED_PROVIDER=local (Groq has no embeddings)
 
 
 def embed(texts):
@@ -36,7 +36,11 @@ def embed(texts):
 #        collection = db.get_or_create_collection("lumo", metadata={"hnsw:space": "cosine"})
 #        collection.upsert(ids=[...ids...], documents=[...texts...], embeddings=embed([...texts...]).tolist())
 #        (upsert = add, but safe to run twice. embeddings= stops Chroma from loading its own model.)
-collection = None
+db = chromadb.PersistentClient(path=os.path.join(HERE, "chroma_db"))
+collection = db.get_or_create_collection("lumo", metadata={"hnsw:space": "cosine"})
+texts = [c["text"] for c in chunks]
+collection.upsert(ids=[c["id"] for c in chunks], documents=texts,
+                  embeddings=embed(texts).tolist())    # my vectors, so Chroma loads no model of its own
 
 if collection is None:
     sys.exit("TODO 1 is not done yet: open 02_chroma.py, find '# TODO 1', read the HINT.")
@@ -49,7 +53,9 @@ def search(question, k=3):
     # HINT:  result = collection.query(query_embeddings=embed([question]).tolist(), n_results=k)
     #        ids = result["ids"][0]; distances = result["distances"][0]      # [0] = the answer for our one question
     #        return [(i, 1 - d) for i, d in zip(ids, distances)]
-    return []
+    result = collection.query(query_embeddings=embed([question]).tolist(), n_results=k)
+    ids, distances = result["ids"][0], result["distances"][0]
+    return [(i, 1 - d) for i, d in zip(ids, distances)]       # cosine distance -> similarity
 
 
 print("\nStep 2: search")
@@ -79,4 +85,5 @@ with gr.Blocks(title="Chroma search") as app:
     gr.Button("Search", variant="primary").click(run_search, box, table)
     gr.Examples(["Can I get my money back?", "E-4210", "How do I reset my password?", "Falcon S2 Pro warranty", "PN-30147"], inputs=box, fn=run_search, outputs=table, run_on_click=True)
 
-app.launch(inbrowser=True)                    # opens in your browser: http://127.0.0.1:7860
+if os.getenv("NO_APP") != "1":                # mine: NO_APP=1 for a terminal-only run
+    app.launch(inbrowser=True)                    # opens in your browser: http://127.0.0.1:7860

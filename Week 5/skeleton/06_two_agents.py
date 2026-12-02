@@ -41,7 +41,8 @@ def make_handoff(question, notes):
     """The message the Researcher hands to the Writer. The Writer sees nothing else."""
     # TODO 1 - put the customer's question and the Researcher's notes into one message.
     # HINT:  "Customer question: " + question + "\n\nResearcher's notes:\n" + notes
-    return None
+    return ("Customer question: " + question + "\n\nResearcher's notes (the ONLY facts you may use):\n"
+            + (notes or "NOTHING FOUND"))
 
 
 if make_handoff("a question", "some notes") is None:
@@ -52,7 +53,11 @@ if make_handoff("a question", "some notes") is None:
 # TODO 2 - write the rules. The Writer cannot search, so it must work only from the notes.
 # HINT:  four rules are enough:  (1) use ONLY the notes   (2) cite the [id] after every fact
 #        (3) if the notes say NOTHING FOUND, reply exactly: I don't know.   (4) keep it to two sentences
-WRITER_RULES = """You are the Writer of the Lumo support desk. You write the reply to the customer."""
+WRITER_RULES = """You are the Writer of the Lumo support desk. You write the reply to the customer.
+1. Use ONLY the Researcher's notes. You cannot search and you know nothing else about Lumo.
+2. Put the [id] from the notes after every fact you use, exactly as written in the notes.
+3. If the notes say NOTHING FOUND, reply exactly: I don't know.
+4. Keep the reply to two sentences."""
 
 
 def writer(handoff):
@@ -112,4 +117,5 @@ with gr.Blocks(title="Two agents") as app:
     gr.Button("Ask the desk", variant="primary").click(run_desk, box, [handoff_box, reply_box, verdict_box])
     gr.Examples(TESTS, inputs=box)
 
-app.launch(inbrowser=True)                        # opens in your browser: http://127.0.0.1:7860
+if os.getenv("NO_APP") != "1":                # mine: NO_APP=1 for a terminal-only run
+    app.launch(inbrowser=True)                        # opens in your browser: http://127.0.0.1:7860

@@ -48,7 +48,22 @@ def get_weather(city: str):
 #           },
 #       },
 #   }]
-TOOLS = []  # TODO 1: replace with the schema above
+TOOLS = [{
+    "type": "function",
+    "function": {
+        "name": "get_weather",
+        "description": ("Get the current weather for ONE city. Use it whenever the user "
+                        "asks about weather or temperature somewhere."),
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "city": {"type": "string",
+                         "description": "City name only, e.g. 'Dubai' (no country)."},
+            },
+            "required": ["city"],
+        },
+    },
+}]
 
 
 def main():
@@ -71,7 +86,14 @@ def main():
     #   - run get_weather(**call.arguments)
     #   - append {"role": "tool", "tool_call_id": call.id, "content": str(result)}
     for call in result.tool_calls:
-        pass  # TODO 2
+        print(f"model wants: {call.name}({call.arguments})")
+        if call.name == "get_weather" and isinstance(call.arguments.get("city"), str):
+            output = get_weather(call.arguments["city"])
+        else:
+            output = f"error: bad call {call.name}({call.arguments})"
+        print(f"tool result: {output}")
+        # The tool_call_id ties this result to the request it answers.
+        messages.append({"role": "tool", "tool_call_id": call.id, "content": str(output)})
 
     # Turn 2 — the model turns the tool result into a natural answer.
     final = client.chat(messages, tools=TOOLS)

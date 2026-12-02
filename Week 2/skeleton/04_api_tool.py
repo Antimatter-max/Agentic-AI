@@ -35,26 +35,40 @@ TIMEOUT = 8
 
 
 def get_current_temperature(city: str):
-    """Return the current temperature for a city, or an 'error: ...' string."""
-    # TODO 1: INPUT validation — reject a missing/blank city with an error string.
+    """Return the current temperature for a city, or an 'error: ...' string.
+    Never raises: every failure becomes a sentence the model can read."""
+    # 1) INPUT validation - the model chose these arguments, so check them.
+    if not isinstance(city, str) or not city.strip():
+        return "error: 'city' must be a non-empty city name"
+    city = city.strip()
 
-    # TODO 2: wrap the calls below in try/except (see docstring for what to catch).
-    geo = requests.get(GEO_URL, params={"name": city, "count": 1}, timeout=TIMEOUT)
-    geo.raise_for_status()
-    geo_data = geo.json()
+    try:
+        geo = requests.get(GEO_URL, params={"name": city, "count": 1}, timeout=TIMEOUT)
+        geo.raise_for_status()
+        results = geo.json().get("results")
+        # 3a) OUTPUT validation - an unknown city comes back with no "results" key.
+        if not results:
+            return f"error: no place called '{city}' was found"
+        place = results[0]
+        lat, lon = place["latitude"], place["longitude"]
+        name = place.get("name", city)
 
-    # TODO 3: OUTPUT validation — handle 'no results' before indexing.
-    results = geo_data.get("results")
-    lat = results[0]["latitude"]
-    lon = results[0]["longitude"]
-    name = results[0].get("name", city)
+        wx = requests.get(WX_URL, params={"latitude": lat, "longitude": lon,
+                                          "current": "temperature_2m"}, timeout=TIMEOUT)
+        wx.raise_for_status()
+        current = wx.json().get("current") or {}
+        # 3b) OUTPUT validation - do not trust a response without the field we need.
+        if current.get("temperature_2m") is None:
+            return f"error: the weather service returned no temperature for {name}"
+        return f"{name}: {current['temperature_2m']}°C"
 
-    wx = requests.get(WX_URL, params={"latitude": lat, "longitude": lon,
-                                      "current": "temperature_2m"}, timeout=TIMEOUT)
-    wx.raise_for_status()
-    current = wx.json().get("current")
-    # TODO 3 (cont.): handle a response with no temperature before using it.
-    return f"{name}: {current['temperature_2m']}°C"
+    # 2) Network and parsing failures, most specific first.
+    except requests.exceptions.Timeout:
+        return "error: the weather service timed out, try again"
+    except requests.exceptions.RequestException as e:
+        return f"error: network/API problem: {e}"
+    except (ValueError, KeyError, TypeError) as e:
+        return f"error: unexpected response from the weather service: {e}"
 
 
 TOOLS = [{
@@ -82,7 +96,8 @@ def run(goal):
             return result.text
         messages.append(result.raw_message)
         for call in result.tool_calls:
-            out = get_current_temperature(**call.arguments)
+            city = call.arguments.get("city") if isinstance(call.arguments, dict) else None
+            out = get_current_temperature(city)
             print(f"[step {step}] {call.name}({call.arguments}) -> {out}")
             messages.append({"role": "tool", "tool_call_id": call.id,
                              "content": str(out)})

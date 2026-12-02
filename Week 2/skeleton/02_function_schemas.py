@@ -60,19 +60,41 @@ TOOLS = [
             },
         },
     },
-    # TODO 1: add the convert_currency schema here (see the docstring).
+    {
+        "type": "function",
+        "function": {
+            "name": "convert_currency",
+            "description": ("Convert an amount in USD into another currency. Use it when "
+                            "you already have a USD number and the user wants AED or INR."),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "amount": {"type": "number", "description": "Amount in USD."},
+                    "to_currency": {"type": "string", "enum": ["USD", "AED", "INR"],
+                                    "description": "Target currency code."},
+                },
+                "required": ["amount", "to_currency"],
+            },
+        },
+    },
 ]
 
 # TODO 2: add "convert_currency": convert_currency
-DISPATCH = {"get_price": get_price}
+DISPATCH = {"get_price": get_price, "convert_currency": convert_currency}
 
 
 def run_tool(call):
     fn = DISPATCH.get(call.name)
     if fn is None:
         return f"error: unknown tool '{call.name}'"
-    # TODO 3: call fn(**call.arguments); on a TypeError return a friendly error.
-    return "error: run_tool not implemented yet"
+    if "_error" in call.arguments:            # the client flags invalid JSON this way
+        return f"error: arguments were not valid JSON: {call.arguments.get('_raw')}"
+    try:
+        return fn(**call.arguments)
+    except TypeError as e:                    # missing / unexpected argument names
+        return f"error: wrong arguments for {call.name}: {e}"
+    except Exception as e:                    # never let a tool crash the agent
+        return f"error: {call.name} failed: {e}"
 
 
 def main():

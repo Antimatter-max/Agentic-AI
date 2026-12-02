@@ -47,7 +47,7 @@ python evidence/make_live_evidence.py    # regenerate the live evidence files (n
 | Offline tests | 17/17 | `tests/test_offline.py` |
 | Golden tasks (live, gpt-oss-120b, local embeddings) | **7 of 8** as run, avg 4.5 steps; **8 of 8** when the same saved answers are re-graded with the fixed number check | `evidence/s20/golden.txt`, `golden_regraded.txt` |
 | Retrieval recall@3 (all-MiniLM-L6-v2) | **10 of 10**; both out-of-scope questions return nothing | `evidence/s13_retrieval.txt` |
-| Trace | no link yet: LangSmith refused the key (403) | `evidence/s20/trace_link.txt` |
+| Trace | LangSmith full run (3 goals, 3 roles, status success) - private to my workspace | `evidence/s20/trace_link.txt` |
 
 G8 is the hard task: two currency conversions, an exact sum, and a budget with 10% kept spare. The
 model got it right ("1 639.46 AED ... does not fit"), but wrote the number with a thin-space

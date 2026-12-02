@@ -63,15 +63,26 @@ class ReActAgent:
                     {"role": "user", "content": goal}]
 
         for step in range(1, MAX_STEPS + 1):
-            # TODO 1: ask the model for its next step (pass tools=self.schemas).
-            result = None  # replace this
+            # 1) REASON - the reply's text (if any) is this step's Thought.
+            result = self.client.chat(messages, tools=self.schemas)
             thought = (result.text or "").strip() if result else ""
 
-            # TODO 2: if not result.wants_tools: log the thought and return result.text
+            # 2) STOP - no tool call means the model is giving its Answer.
+            if not result.wants_tools:
+                self.trace.append({"thought": thought, "action": None,
+                                   "args": None, "observation": None})
+                return result.text
 
-            # TODO 3: append result.raw_message, then for each call: run the tool,
-            #         append to self.trace, and append a {"role":"tool", ...} message.
-            pass
+            # 3) ACT + OBSERVE - one trace row per tool call. When the model calls
+            #    two tools in one step, the Thought is logged on the first row only.
+            messages.append(result.raw_message)
+            for i, call in enumerate(result.tool_calls):
+                observation = self._run_tool(call)
+                self.trace.append({"thought": thought if i == 0 else "",
+                                   "action": call.name, "args": call.arguments,
+                                   "observation": observation})
+                messages.append({"role": "tool", "tool_call_id": call.id,
+                                 "content": str(observation)})
 
         return "Stopped: reached the step limit without a final answer."
 
@@ -79,7 +90,8 @@ class ReActAgent:
         print("\n--- REASONING TRACE ---")
         for i, s in enumerate(self.trace, 1):
             if s["thought"]:
-                print(f"[{i}] THOUGHT: {s['thought']}")
+                label = "THOUGHT" if s["action"] else "ANSWER"
+                print(f"[{i}] {label}: {s['thought']}")
             if s["action"]:
                 print(f"[{i}] ACTION: {s['action']}({s['args']})")
                 print(f"[{i}] OBSERVATION: {s['observation']}")

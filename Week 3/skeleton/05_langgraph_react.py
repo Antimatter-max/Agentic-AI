@@ -64,15 +64,33 @@ def reason(state: State):
 def act(state: State):
     """The ACT node: run each requested tool and append the observations."""
     last = state["messages"][-1]
-    # TODO A: for each tool_call on `last`, parse its JSON args, run get_temperature,
-    #         and append a {"role":"tool","tool_call_id":...,"content":...} message.
+    # `last` is the SDK message object (or a dict if someone stored it that way).
+    calls = last.get("tool_calls") if isinstance(last, dict) else getattr(last, "tool_calls", None)
+    for tc in calls or []:
+        fn = tc["function"] if isinstance(tc, dict) else tc.function
+        name = fn["name"] if isinstance(fn, dict) else fn.name
+        raw = fn["arguments"] if isinstance(fn, dict) else fn.arguments
+        call_id = tc["id"] if isinstance(tc, dict) else tc.id
+        try:
+            args = json.loads(raw or "{}")
+        except json.JSONDecodeError:
+            args = {}
+        if name == "get_temperature" and isinstance(args.get("city"), str):
+            out = get_temperature(args["city"])
+        else:
+            out = f"error: cannot run {name}({args})"
+        print(f"  act: {name}({args}) -> {out}")
+        state["messages"].append({"role": "tool", "tool_call_id": call_id, "content": str(out)})
     return state
 
 
 def should_continue(state: State):
     """The EDGE: stop if we have an answer, else loop back to reason."""
-    # TODO B: return END when state has an answer, otherwise "act".
-    return END
+    # A step cap belongs here too: count tool messages and stop after 8.
+    tool_steps = sum(1 for m in state["messages"] if isinstance(m, dict) and m.get("role") == "tool")
+    if state.get("answer") or tool_steps >= 8:
+        return END
+    return "act"
 
 
 def build_graph():

@@ -18,7 +18,9 @@ ANSWER = "I opened ticket T-1001 for order O-55."
 
 def verifier(answer, trace):
     """Code check: every ticket id in the answer must appear in a create_ticket observation."""
-    claimed = re.findall(r"T-\d", answer)
+    # FIXED: r"T-\d" matched one digit ("T-1"), which is inside "T-1002", so the
+    # wrong id passed. \d+ takes the whole number.
+    claimed = re.findall(r"T-\d+", answer)
     real = [step["observation"] for step in trace if step["action"] == "create_ticket"]
     problems = []
     for t in claimed:

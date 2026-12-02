@@ -12,7 +12,7 @@ model and its output file is committed; until then they stay at 1.
 | 4 | RAG | 2 | `rag.py`, `kb/` | `test_rag_cites_flags_and_says_nothing_found`; repair 1 below; recall@3 10/10 live in `../s13_retrieval.txt` |
 | 5 | Roles and hand-offs | 2 | `roles.py` | `test_roles_route_and_fence`; full live run in `run_proof.txt` |
 | 6 | MCP | 2 | `mcp_trip_server.py` | `test_mcp_server` (separate process, list + call + error); `python run_demo.py --mcp` |
-| 7 | Tracing | 1 (tracing code runs; LangSmith refused the key with 403, so no link yet) | `tracing.py` | `trace_link.txt` after a run with `LANGSMITH_TRACING=true` |
+| 7 | Tracing | 2 | `tracing.py` | `trace_link.txt` (live full run, 7 runs, success) |
 | 8 | Golden tasks | 2 | `golden_tasks.json`, `run_eval.py` | `python run_eval.py` -> `golden.txt` (7/8 live), `golden_regraded.txt` (8/8) |
 
 ## The two weakest parts, and the repairs
@@ -46,7 +46,9 @@ Both "before" files are produced by the same code with only that repair switched
 - **Smallest change:** `roles.route` applies cheap code rules before asking the model ("book" with a
   hand-off or an item id -> booker; visa/bag/refund/offer words -> researcher), and `parse_handoff`
   strips markdown before parsing. Item ids with Unicode hyphens (written with non-breaking hyphens) are normalised.
-- **After** (`run_proof.txt`, live): "Book those for me." now reaches the booker and the baggage
+- **After** (`run_proof.txt`, live run 4): plan -> booker (approval denied, nothing booked) -> researcher
+  citing 【02_baggage#1】, hand-off note `{"items": ["FL-MCT-102", "HT-MCT-01"], "total_aed": 1001.7}`.
+- **Earlier after-run** (live run 2): "Book those for me." now reaches the booker and the baggage
   question reaches the researcher, which cites `[02_baggage#1]` (95 AED per 20 kg). The same run showed
   two smaller faults, fixed in the next commit: the parser also stripped underscores (`totalaed`), and
   the booker asked the user to confirm instead of calling `book_item`, so the gate was not exercised.

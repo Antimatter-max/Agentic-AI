@@ -29,3 +29,7 @@ The course README points to a `SETUP.md` that is not in the course repo; this is
 - The free Groq tier has a tokens-per-minute and a daily cap. Every Groq call retries a 429
   (`LLM_MAX_RETRIES`, default 6). If evals still hit the cap, set `EVAL_LLM_MODEL` for
   `capstone/run_eval.py` only (for example `openai/gpt-oss-20b`).
+- **LangSmith:** set `LANGSMITH_TRACING=true` and `LANGSMITH_API_KEY`. If every upload gets
+  `403 Forbidden`, the key is for another region: set `LANGSMITH_ENDPOINT` to
+  `https://eu.api.smith.langchain.com` or `https://apac.api.smith.langchain.com` (this project's
+  account is APAC).

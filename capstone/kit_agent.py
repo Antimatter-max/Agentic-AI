@@ -137,6 +137,7 @@ class ProjectAgent:
             self.report["seconds"] = round(time.time() - start, 2)
             return answer
 
+        bad_calls = 0
         for step in range(1, b.max_steps + 1):
             self.report["steps"] = step
             if time.time() - start > b.max_seconds:
@@ -148,7 +149,20 @@ class ProjectAgent:
             if sent // 4 > b.max_tokens:                                # TOKEN BUDGET
                 return finish("token_budget", "Stopped: token budget used up.")
 
-            result = self.client.chat(messages, tools=self.schemas)     # REASON
+            try:
+                result = self.client.chat(messages, tools=self.schemas) # REASON
+            except Exception as e:                                       # mine: a malformed tool call
+                if "tool_use_failed" not in str(e) or bad_calls >= 2:    # (e.g. a skill name used as a
+                    raise                                                # tool) is fed back, not fatal
+                bad_calls += 1
+                names = ", ".join(s["function"]["name"] for s in self.schemas)
+                messages.append({"role": "user", "content":
+                                 "Your last tool call was rejected: it used a name that is not a tool, "
+                                 f"or bad arguments. The ONLY tool names are: {names}. Skills are not "
+                                 "tools: load one with load_skill(name). Try again."})
+                self.trace.append({"thought": "", "action": None, "args": None,
+                                   "observation": f"rejected tool call: {str(e)[:160]}"})
+                continue
             thought = (result.text or "").strip()
 
             if not result.wants_tools:                                  # STOP: done

@@ -24,7 +24,8 @@ SKILLS = load_skills()
 
 
 def skills_menu():
-    return "Skills (load one with load_skill before you start):\n" + "\n".join(
+    return ("Skills - these are NOT tools. Load one with the load_skill tool, e.g. load_skill(name=\"plan-trip\"), "
+            "before you start:\n") + "\n".join(
         f"- {n}: {s['description']}" for n, s in SKILLS.items())
 
 

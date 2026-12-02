@@ -25,8 +25,15 @@ def find(question, department):
 #       gr.Interface(fn=greet, inputs=[gr.Textbox(label="Name"), gr.Checkbox(label="Shout")], outputs=gr.Textbox())
 #  The inputs list matches the function's arguments IN ORDER.
 # ============================================================================
-demo = None
-# YOUR FIX:  demo = gr.Interface(
+demo = gr.Interface(
+    fn=find,
+    inputs=[gr.Textbox(label="Question"),
+            gr.Dropdown(choices=[""] + DEPARTMENTS, value="", label="Department (empty = all)")],
+    outputs=gr.Dataframe(headers=["score", "department", "text"]),
+    title="Support search",
+)
+# (the course hint, kept for reference)
+# demo = gr.Interface(
 #     fn=...,                                   # which function runs?
 #     inputs=[ ...a Textbox for the question..., ...a Dropdown of DEPARTMENTS (add an empty "" choice = all)... ],
 #     outputs=...,                              # gr.Dataframe(headers=["score", "department", "text"])

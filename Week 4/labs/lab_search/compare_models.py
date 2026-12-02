@@ -23,6 +23,8 @@ MODELS = [
     #   local, free, understands many languages:  provider "local",  model "paraphrase-multilingual-MiniLM-L12-v2"
     #   OpenAI (needs OPENAI_API_KEY, tiny cost):  provider "openai", model "text-embedding-3-small"
     #   Ollama (needs Ollama running):             provider "ollama", model "nomic-embed-text"
+    {"name": "multilingual", "provider": "local", "model": "paraphrase-multilingual-MiniLM-L12-v2",
+     "note": "local, free, 50+ languages (Arabic travellers)"},
 ]
 
 # ============================================================================

@@ -25,7 +25,9 @@ def cosine(a, b):
 # ============================================================================
 def search(query, department=None, k=3):
     """The k closest documents.  If `department` is given, only documents of THAT department may be returned."""
-    candidates = DOCS            # YOUR FIX: when department is given, keep only the documents whose "department" equals it.
+    # FIX: filter BEFORE ranking. Filtering after a top-3 can leave nothing: the top 3 may all be
+    # from other departments, and the right billing document was ranked 4th and already dropped.
+    candidates = [d for d in DOCS if d["department"] == department] if department else DOCS
     qv = embed(query)
     scored = sorted(((cosine(qv, d["vector"]), d) for d in candidates), key=lambda t: -t[0])
     return scored[:k]

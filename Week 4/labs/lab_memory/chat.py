@@ -18,28 +18,43 @@ SYSTEM = "You are a friendly assistant. Use what you know about the user."
 # ============================================================================
 #  YOUR FIX  - the bot's memory
 # ============================================================================
-WINDOW = 2          # YOUR FIX 1: how many recent exchanges (you + bot) the bot can see. Try 20.
+WINDOW = 20         # FIX 1 (was 2): how many recent exchanges (you + bot) the bot can see. Try 20.
 
 HISTORY = []        # the conversation so far: [(what you said, what the bot said), ...]. Lives only while the program runs.
 
 
 def load_facts():
     """Return the saved facts as a dict, like {"name": "Amira", "contact": "phone"}."""
-    # YOUR FIX 2: read FACTS_FILE (JSON). If the file does not exist yet, return {}.
-    return {}
+    if not os.path.exists(FACTS_FILE):
+        return {}
+    try:
+        with open(FACTS_FILE) as f:
+            return json.load(f)
+    except ValueError:                 # a damaged file must not crash the bot
+        return {}
 
 
 def save_fact(slot, value):
     """Remember value under slot. A new value for the same slot must REPLACE the old one."""
-    # YOUR FIX 3: load the facts, set facts[slot] = value, write them back to FACTS_FILE as JSON.
-    pass
+    facts = load_facts()
+    facts[slot] = value                # same slot -> the new value REPLACES the old one
+    with open(FACTS_FILE, "w") as f:
+        json.dump(facts, f, indent=2)
 
 
 def forget_fact(slot):
     """Forget what we know under slot - really forget it."""
-    # YOUR FIX 4: remove the slot from the saved facts (and save the file) ...
-    #   ... and think: where else could the bot still find it?  (Hint: look at HISTORY.)
-    pass
+    facts = load_facts()
+    value = facts.pop(slot, None)
+    with open(FACTS_FILE, "w") as f:
+        json.dump(facts, f, indent=2)
+    # The recent turns are re-sent to the model, so the fact is still THERE. Drop every turn
+    # that states this slot or mentions its value - otherwise "forgotten" is only half true.
+    def mentions(u, b):
+        if any(s == slot for s, _ in extract_facts(u)):
+            return True
+        return value is not None and value.lower() in (u + " " + b).lower()
+    HISTORY[:] = [(u, b) for u, b in HISTORY if not mentions(u, b)]
 
 
 # ============================================================================

@@ -156,6 +156,8 @@ def test_malformed_tool_call_is_fed_back():
             return super().chat(messages, tools, **kw)
     a = make_agent(journal_path=tmp(), client=Flaky(["Here is the plan."]))
     assert a.run("plan") == "Here is the plan." and a.report["stop_reason"] == "goal_reached"
+    b = make_agent(journal_path=tmp(), client=Scripted(["", "Final answer."]))
+    assert b.run("plan") == "Final answer."                          # an empty reply is not accepted
     from kit_eval import normalise
     assert normalise("FL\u2011MCT\u2011102") == "fl-mct-102"
 
@@ -234,6 +236,11 @@ def test_roles_route_and_fence():
     assert r == "book" and "BK-" in answer
     assert [b["item"] for b in json.load(open(tools.BOOKINGS_FILE))] == ["FL-MCT-102"]   # fence held
     assert roles.parse_handoff('ok HANDOFF {"items": ["FL-MCT-101"], "total_aed": 1}')["items"] == ["FL-MCT-101"]
+    assert roles.parse_handoff('**HANDOFF** {"items": ["HT-MCT-01"], "total_aed": 2}')["items"] == ["HT-MCT-01"]
+    model_says_plan = Scripted([], completions=["plan"] * 3)
+    assert roles.route(model_says_plan, "Book those for me.", has_handoff=True) == "book"
+    assert roles.route(model_says_plan, "How much is a checked bag on Gulf Hop?") == "policy"
+    assert roles.route(model_says_plan, "Cheapest 2 nights in Doha under 1500 AED?") == "plan"
     answer, r, _ = roles.desk("book it", client=Scripted([], completions=["book"]), last_handoff=None)
     assert "plan first" in answer
 

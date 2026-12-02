@@ -1,0 +1,23 @@
+{
+  "report": {
+    "steps": 2,
+    "tool_calls": 1,
+    "seconds": 1.52,
+    "stop_reason": "goal_reached",
+    "tools_used": [
+      "search_flights"
+    ],
+    "tokens_est": 394
+  },
+  "trace": [
+    {
+      "thought": "",
+      "action": "search_flights",
+      "args": {
+        "date": "2026-12-09",
+        "destination": "Muscat"
+      },
+      "observation": "FL-MCT-101 Gulf Hop dep 07:10 return fare 420 AED; FL-MCT-102 Oman Wings dep 18:45 return fare 41 OMR"
+    }
+  ]
+}

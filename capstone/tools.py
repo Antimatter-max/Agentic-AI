@@ -180,6 +180,8 @@ ITEM_RE = re.compile(r"^(FL|HT)-[A-Z]{3}-\d{2,3}$")
 
 def book_item(item_id: str):
     """RISKY: books one flight or hotel by id. Spends money. Gated and journaled by the agent."""
+    if isinstance(item_id, str):                       # mine: models write FL\u2011MCT\u2011101 (U+2011)
+        item_id = re.sub("[\u2010-\u2015\u2212]", "-", item_id)
     if not isinstance(item_id, str) or not ITEM_RE.match(item_id.strip().upper()):
         return "error: 'item_id' must look like FL-MCT-101 or HT-MCT-01"
     item_id = item_id.strip().upper()

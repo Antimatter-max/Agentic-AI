@@ -12,8 +12,8 @@ model and its output file is committed; until then they stay at 1.
 | 4 | RAG | 2 | `rag.py`, `kb/` | `test_rag_cites_flags_and_says_nothing_found`; repair 1 below; recall@3 in `../s13_retrieval.txt` **(live)** |
 | 5 | Roles and hand-offs | 2 | `roles.py` | `test_roles_route_and_fence`; full run in `run_proof.txt` **(live)** |
 | 6 | MCP | 2 | `mcp_trip_server.py` | `test_mcp_server` (separate process, list + call + error); `python run_demo.py --mcp` |
-| 7 | Tracing | 1 **(live)** | `tracing.py` | `trace_link.txt` after a run with `LANGSMITH_TRACING=true` |
-| 8 | Golden tasks | 1 **(live)** | `golden_tasks.json`, `run_eval.py` | `python run_eval.py` -> `golden.txt` |
+| 7 | Tracing | 1 (no LangSmith key in the live run yet) | `tracing.py` | `trace_link.txt` after a run with `LANGSMITH_TRACING=true` |
+| 8 | Golden tasks | 2 | `golden_tasks.json`, `run_eval.py` | `python run_eval.py` -> `golden.txt` (6/8 live), `golden_120b.txt` (5/8) |
 
 ## The two weakest parts, and the repairs
 The scores above are after the repairs. Before them, rows 3 and 4 were the weakest: each worked on
@@ -37,6 +37,16 @@ the happy path but failed on the case that matters.
 
 Both "before" files are produced by the same code with only that repair switched off for the run
 (`evidence/make_offline_evidence.py`), so the before/after difference is the repair alone.
+
+### Repair 3 - Roles (row 5), found by the live run
+- **Before** (`repair3_before_run_proof.txt`, live, gpt-oss-120b): "Book those for me." was routed to the
+  planner, which asked for the destination again; the hand-off note came back `null` because the model
+  wrote `**HANDOFF** {...}` in markdown bold; the baggage question went to the planner and was answered
+  from general knowledge without a search.
+- **Smallest change:** `roles.route` applies cheap code rules before asking the model ("book" with a
+  hand-off or an item id -> booker; visa/bag/refund/offer words -> researcher), and `parse_handoff`
+  strips markdown before parsing. Item ids with Unicode hyphens (written with non-breaking hyphens) are normalised.
+- **After:** `test_roles_route_and_fence` covers all three cases offline; `run_proof.txt` is the live re-run.
 
 ## Whole-project run
 `run_proof.txt` **(live)**: plan a Muscat trip (planner role, tool calls, HANDOFF note) -> "book those"

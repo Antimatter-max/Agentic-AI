@@ -137,7 +137,7 @@ class ProjectAgent:
             self.report["seconds"] = round(time.time() - start, 2)
             return answer
 
-        bad_calls = 0
+        bad_calls, empty_nudged = 0, False
         for step in range(1, b.max_steps + 1):
             self.report["steps"] = step
             if time.time() - start > b.max_seconds:
@@ -165,6 +165,11 @@ class ProjectAgent:
                 continue
             thought = (result.text or "").strip()
 
+            if not result.wants_tools and not thought and not empty_nudged:   # mine: an EMPTY reply
+                empty_nudged = True                                     # is not an answer: ask once
+                messages.append({"role": "user", "content":
+                                 "Your reply was empty. Use the tools you need, then give the final answer in text."})
+                continue
             if not result.wants_tools:                                  # STOP: done
                 if thought:
                     self.trace.append({"thought": thought, "action": None,

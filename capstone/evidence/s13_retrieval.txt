@@ -1,0 +1,10 @@
+# generated 2026-12-02 05:27 by evidence/make_live_evidence.py (model: openai/gpt-oss-120b, embeddings: hash)
+19 chunks, embedder hash, index loaded from disk
+
+recall@3 with keyword weight 0.0 : 10/10
+recall@3 with keyword weight 0.25: 10/10   <- the setting rag.py uses
+recall@3 with keyword weight 0.5 : 10/10
+
+MIN_SCORE 0.3: questions the notes cannot answer must return nothing
+  What is the capital of France? -> NOTHING FOUND (correct)
+  Can you recommend a good laptop? -> NOTHING FOUND (correct)

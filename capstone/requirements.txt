@@ -1,0 +1,10 @@
+# UAE Trip Planner - on top of the course requirements.txt at the repo root
+groq
+python-dotenv
+requests
+numpy
+faiss-cpu
+sentence-transformers      # local embeddings (Groq has none)
+mcp<2                      # FastMCP server/client, as in the course labs
+langsmith                  # optional tracing
+langgraph                  # optional, Week 3/5 graphs

@@ -12,7 +12,7 @@ The course README points to a `SETUP.md` that is not in the course repo; this is
    ```bash
    pip install numpy sentence-transformers gradio          # Week 4 retrieval labs
    pip install faiss-cpu chromadb                          # Week 5 vector stores
-   pip install mcp langsmith                               # Week 6 MCP + tracing
+   pip install "mcp<2" langsmith                            # Week 6 MCP + tracing (course code uses FastMCP from mcp 1.x)
    pip install crewai                                      # optional; a stand-in runs without it
    ```
 3. **Keys:** `cp .env.example .env`, then put your Groq key in `GROQ_API_KEY`

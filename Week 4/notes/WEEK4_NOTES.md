@@ -28,8 +28,10 @@
   RETURN concept; the right answer talks about refunds/payment, so a returns page wins.
   A vocabulary gap, not a ranking bug.
 - **Part B (model choice):** I added `paraphrase-multilingual-MiniLM-L12-v2` as the third
-  model. The real comparison needs Hugging Face downloads, which were blocked where I ran
-  this; `MY_PICK` is filled from the live run (see the capstone's retrieval notes).
+  model. Live run: MiniLM **10/10** (right answers 0.40-0.85, out-of-scope 0.09),
+  bge-small **9/10** (misses q10, out-of-scope 0.43, above MIN_SCORE 0.30), multilingual **10/10**
+  (0.38-0.80, out-of-scope 0.13). `MY_PICK = "MiniLM"`: tied best, the clearest gap to off-topic
+  questions, smallest and fastest, free and local. It is also what the capstone uses.
 - **MIN_SCORE 0.3 is not right for every model:** stand-in B's out-of-scope question scores
   0.46, above 0.3, so it would answer "the capital of France" with a product page. The
   floor has to sit between that model's out-of-scope score and its right-answer scores.

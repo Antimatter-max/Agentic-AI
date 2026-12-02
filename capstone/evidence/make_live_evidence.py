@@ -135,7 +135,8 @@ def full_run():
             try:
                 link = rt.get_url()
             except Exception as e:
-                link = f"trace sent to project '{os.getenv('LANGSMITH_PROJECT', 'default')}'; open it in LangSmith ({type(e).__name__} getting the url)"
+                link = (f"no link: LangSmith did not return a url ({type(e).__name__}). Check the upload log for "
+                        "403 errors (a key for another workspace or region) before assuming the trace exists.")
     for goal, route, ans, log in ((goal1, r1, a1, o1), (goal2, r2, a2, o2), (goal3, r3, a3, o3)):
         lines += [f"USER: {goal}", f"  routed to: {route}", log.rstrip(), f"  ANSWER: {ans}", ""]
     lines.append(f"hand-off note from the planner: {json.dumps(note)}")

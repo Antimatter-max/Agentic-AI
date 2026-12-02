@@ -23,7 +23,9 @@ _SPACES = _re.compile("[\u00a0\u202f\u2009]")
 
 def normalise(text):
     """mine: models write FL\u2011MCT\u2011102 with non-breaking hyphens; compare plain text."""
-    return _SPACES.sub(" ", _DASHES.sub("-", str(text or ""))).lower()
+    text = _SPACES.sub(" ", _DASHES.sub("-", str(text or "")))
+    text = _re.sub(r"(?<=\d)[ ,](?=\d{3}\b)", "", text)      # "1 639.46" / "1,639.46" -> "1639.46"
+    return text.lower()
 
 
 def check_task(task, answer, agent):

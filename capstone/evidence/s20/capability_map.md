@@ -9,11 +9,11 @@ model and its output file is committed; until then they stay at 1.
 | 1 | Loop and reasoning | 2 | `kit_agent.py`, `quality.py` | `python tests/test_offline.py` (step budget, repeat guard), `python run_demo.py --plan` |
 | 2 | Tools | 2 | `tools.py` | `python tests/test_offline.py` -> `test_tools_error_contract`, `test_weather_outage_is_a_sentence` |
 | 3 | Memory and state | 2 | `kit_memory.py`, `kit_state.py` | `test_memory_survives_restart_and_really_forgets`, `test_journal_books_once_across_restart`; repair 2 below |
-| 4 | RAG | 2 | `rag.py`, `kb/` | `test_rag_cites_flags_and_says_nothing_found`; repair 1 below; recall@3 in `../s13_retrieval.txt` **(live)** |
-| 5 | Roles and hand-offs | 2 | `roles.py` | `test_roles_route_and_fence`; full run in `run_proof.txt` **(live)** |
+| 4 | RAG | 2 | `rag.py`, `kb/` | `test_rag_cites_flags_and_says_nothing_found`; repair 1 below; recall@3 10/10 live in `../s13_retrieval.txt` |
+| 5 | Roles and hand-offs | 2 | `roles.py` | `test_roles_route_and_fence`; full live run in `run_proof.txt` |
 | 6 | MCP | 2 | `mcp_trip_server.py` | `test_mcp_server` (separate process, list + call + error); `python run_demo.py --mcp` |
-| 7 | Tracing | 1 (no LangSmith key in the live run yet) | `tracing.py` | `trace_link.txt` after a run with `LANGSMITH_TRACING=true` |
-| 8 | Golden tasks | 2 | `golden_tasks.json`, `run_eval.py` | `python run_eval.py` -> `golden.txt` (6/8 live), `golden_120b.txt` (5/8) |
+| 7 | Tracing | 1 (tracing code runs; LangSmith refused the key with 403, so no link yet) | `tracing.py` | `trace_link.txt` after a run with `LANGSMITH_TRACING=true` |
+| 8 | Golden tasks | 2 | `golden_tasks.json`, `run_eval.py` | `python run_eval.py` -> `golden.txt` (7/8 live), `golden_regraded.txt` (8/8) |
 
 ## The two weakest parts, and the repairs
 The scores above are after the repairs. Before them, rows 3 and 4 were the weakest: each worked on

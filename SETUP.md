@@ -1,0 +1,28 @@
+# Setup
+
+The course README points to a `SETUP.md` that is not in the course repo; this is mine.
+
+1. **Python 3.11+** and a virtual environment:
+   ```bash
+   python -m venv venv
+   source venv/bin/activate          # Windows: venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+2. **Extras by week** (install when you reach them):
+   ```bash
+   pip install numpy sentence-transformers gradio          # Week 4 retrieval labs
+   pip install faiss-cpu chromadb                          # Week 5 vector stores
+   pip install mcp langsmith                               # Week 6 MCP + tracing
+   pip install crewai                                      # optional; a stand-in runs without it
+   ```
+3. **Keys:** `cp .env.example .env`, then put your Groq key in `GROQ_API_KEY`
+   (free at https://console.groq.com/keys). Add `LANGSMITH_API_KEY` for tracing.
+4. **Check:** `python "Week 1/skeleton/00_setup_check.py"` should print `[OK] Success!`.
+
+## Provider notes
+- Every chat and tool-calling lab runs on **Groq** (`llama-3.3-70b-versatile`).
+- **Groq has no embeddings endpoint.** Retrieval code here uses a local
+  `sentence-transformers` model (`all-MiniLM-L6-v2`) via `EMBED_PROVIDER=local`.
+  Scores differ from the trainer's OpenAI numbers; the ranking logic is the same.
+- The free Groq tier has a daily token cap. For large eval runs set
+  `LLM_MODEL=llama-3.1-8b-instant`.

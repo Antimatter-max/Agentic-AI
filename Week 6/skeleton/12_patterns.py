@@ -61,13 +61,14 @@ def three_tasks(async_on):
 #
 # TODO 2 - the judge has to see all three answers. context is the list of finished jobs this job may read.
 # HINT:  context=fan
-fan = three_tasks(False)                                # <- replace this line
+fan = three_tasks(True)                                 # fan-out: the three specialists run at the same time
 
 judge_task = Task(
     description="The customer asked: {question}\nThree specialists have answered. Choose the one reply to send.",
-    expected_output="the best answer",                  # <- replace this line
+    expected_output=("Line 1: CHOSEN: <the exact role of the specialist you picked>\n"
+                     "Then their answer, copied as it is, with the [id]s left in place."),
     agent=judge,
-    context=[],                                         # <- and this one
+    context=fan,                                        # the judge reads all three answers
 )
 # TODO 3 - look at expected_output above. Make the judge name the specialist it chose on the first line,
 #          exactly as  CHOSEN: <role>  , then copy that specialist's answer underneath.

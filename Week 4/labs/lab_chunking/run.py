@@ -29,7 +29,7 @@ CONFIGS = [  # name, how to split
 def chunk_fixed(text, size, overlap):
     """Cut the text into pieces of `size` words. Neighbouring pieces must SHARE `overlap` words."""
     words = text.split()
-    step = size                      # YOUR FIX 1: how far to move forward each time?  (hint: size minus the overlap)
+    step = max(1, size - overlap)    # FIX 1: the next chunk starts `overlap` words before this one ends
     chunks = []
     for start in range(0, len(words), step):
         chunks.append(" ".join(words[start:start + size]))
@@ -44,14 +44,16 @@ def chunk_by_headings(title, text):
     for section in re.split(r"^## ", text, flags=re.M)[1:]:
         heading, _, body = section.partition("\n")
         for paragraph in [p.strip() for p in body.split("\n\n") if p.strip()]:
-            chunk = paragraph        # YOUR FIX 2: put the page title and the section name in front:   Title > Section: paragraph
+            chunk = f"{title} > {heading.strip()}: {paragraph}"   # FIX 2: the chunk knows its page + section
             chunks.append(chunk)
     return chunks
 
 
 # YOUR FIX 3 - after you have read the table and the failures, make your recommendation:
-MY_PICK = None       # "small", "medium" or "structure"
-MY_REASON = ""       # one sentence (at least 12 words): why this config, and which questions it still misses
+MY_PICK = "structure"
+MY_REASON = ("Structure-aware chunking scored 19/20 recall@3 against 10/20 (small) and 8/20 (medium), because each "
+             "chunk carries its page title and section, so the same section name on every page (the B questions) "
+             "no longer collides; it still misses B6.")
 
 
 # ============================================================================

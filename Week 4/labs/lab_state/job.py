@@ -53,21 +53,31 @@ def bank_pay(name, amount, key=None):
 #  THE JOB  -  this is where YOUR FIX goes
 # ============================================================================
 def load_done():
-    # YOUR FIX 1: read done.txt and return a set of the supplier names that are already paid.
-    #             (If the file does not exist yet, return an empty set.)
-    return set()
+    # FIX 1: the program's memory of what is DONE lives in a file, so it survives a crash.
+    if not os.path.exists(DONE_FILE):
+        return set()
+    with open(DONE_FILE) as f:
+        return {line.strip() for line in f if line.strip()}
 
 
 def mark_done(name):
-    # YOUR FIX 2: write `name` on a new line at the end of done.txt, so a restart can see it.
-    pass
+    # FIX 2: append right after the payment succeeded (never before, never on failure).
+    with open(DONE_FILE, "a") as f:
+        f.write(name + "\n")
+        f.flush()
+        os.fsync(f.fileno())                 # make sure it is on disk before we move on
 
 
 def pay_all():
     done = load_done()
     for name, amount in SUPPLIERS:
-        # YOUR FIX 3: if `name` is already in `done`, print "  skipped <name> (already paid)" and `continue`.
-        bank_pay(name, amount)                       # STRETCH (--hard only): pass key="pay-" + name
+        # FIX 3: skip what a previous run already finished.
+        if name in done:
+            print("  skipped %s (already paid)" % name)
+            continue
+        # STRETCH: if the network dies AFTER the bank paid, done.txt never hears about it.
+        # An idempotency key lets the BANK refuse the duplicate, so the retry is safe.
+        bank_pay(name, amount, key="pay-" + name)
         print("  paid %-6s %4d AED" % (name, amount))
         mark_done(name)
 

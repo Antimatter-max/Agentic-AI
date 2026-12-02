@@ -21,7 +21,7 @@ K = 3
 # ============================================================================
 #  YOUR FIX  - the search
 # ============================================================================
-MIN_SCORE = 0.0          # YOUR FIX 2: below this score a document is "not a match". Try 0.3.
+MIN_SCORE = 0.3          # FIX 2: below this cosine score a document is "not a match".
 
 
 def similarity(a, b):
@@ -31,14 +31,21 @@ def similarity(a, b):
     #     sklearn:   cosine_similarity([a], [b])[0][0]                             (from sklearn.metrics.pairwise import ...)
     #     sentence_transformers.util.cos_sim(a, b)
     #   A vector of all zeros must give 0.0, not an error.
-    return sum(x * y for x, y in zip(a, b))
+    import numpy as np
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    norm = np.linalg.norm(a) * np.linalg.norm(b)
+    # FIX 1: cosine = dot / (|a||b|). The dot product rewarded LONG documents (big vectors),
+    # which is why the catch-all pages G1-G3 always won. A zero vector scores 0.0.
+    return float(np.dot(a, b) / norm) if norm else 0.0
 
 
 def is_hit(results, expected_id):
     """Did the right document come back among the results?  results = [(score, doc), ...]"""
     # YOUR FIX 3: return True when expected_id is the id of one of the documents in results.
     #   For a query with NO right answer (expected_id is None): True when results is empty.
-    return False
+    if expected_id is None:
+        return not results
+    return any(d["id"] == expected_id for _, d in results)
 
 
 # ============================================================================

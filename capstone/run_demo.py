@@ -4,6 +4,8 @@ run_demo.py - the UAE Trip Planner, end to end (the 90-second demo / the live pr
     python run_demo.py                 # chat: suggested goals, memory across runs, approval prompt
     python run_demo.py --team          # same, but routed through the supervisor + roles (roles.py)
     python run_demo.py --mcp           # flights + hotels served by mcp_trip_server.py
+    python run_demo.py --plan          # plan first, you approve the plan, then it runs (quality.py)
+    python run_demo.py --reflect       # every answer is checked by code + a rubric critic (quality.py)
 
 Every turn: input guard -> agent (skills, tools, approval gate, budgets) -> output guard.
 The last run's trace is saved to trace.json.
@@ -42,6 +44,12 @@ def main():
         else:
             def run(text):
                 agent.system = system_prompt(store, mem)       # fresh facts + recent turns each turn
+                if "--plan" in sys.argv:
+                    from quality import plan_and_run
+                    return plan_and_run(agent, text)
+                if "--reflect" in sys.argv:
+                    from quality import reflect_and_run
+                    return reflect_and_run(agent, text)
                 return agent.run(text)
         out = guarded(goal, run, agent_fn=lambda: agent, log=guard_log)
         print(f"\nPLANNER ({out['status']}): {out['answer']}")

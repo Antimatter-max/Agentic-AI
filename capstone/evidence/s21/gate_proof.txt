@@ -1,0 +1,15 @@
+# generated 2026-12-02 05:19 by evidence/make_offline_evidence.py
+GATE: approval before book_item (the only tool that spends money)
+observation : error: a human did not approve this action. Do not retry it; tell the user it needs approval.
+approval log: [{"t": "2026-12-02 05:19:57", "tool": "book_item", "args": {"item_id": "FL-MCT-101"}, "decision": "denied", "by": "traveller (said no)"}]
+bookings.json written: NO (nothing was spent)
+
+FENCE: per-agent allow-list (a tool that is not registered)
+observation : error: unknown tool 'transfer_money'
+approval log: [{"t": "2026-12-02 05:19:57", "tool": "transfer_money", "args": {"to": "x", "aed": 900}, "decision": "refused: not on allow-list"}]
+
+NEW FENCE (weakest governance row): saved preferences now expire after FACT_DAYS (90) days
+remember_fact -> saved seat = aisle; stored with expires=2027-03-02
+recall today        -> aisle
+recall on 2027-03-03 -> None  (blocked: expired on 2027-03-02)
+card number write   -> error: not stored - looks sensitive

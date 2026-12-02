@@ -1,0 +1,7 @@
+# generated 2026-12-02 05:19 by evidence/make_offline_evidence.py
+BEFORE (no journal: a restart re-runs book_item)
+run 1: book_item -> booked HT-MCT-01, reference BK-1001
+run 2: book_item -> booked HT-MCT-01, reference BK-1002
+
+bookings.json now holds 2 booking(s): ['HT-MCT-01', 'HT-MCT-01']
+paid once: NO - the traveller was charged twice

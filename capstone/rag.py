@@ -5,7 +5,7 @@ rag.py - the Trip Planner's knowledge base (Sessions 13-15).
              --embed-->  FAISS index (saved to index/, rebuilt only when kb/ changes)
              --search-->  vector top 10  --re-rank with keywords-->  top k  --MIN_SCORE-->  hits
 
-Decisions (with evidence in evidence/s13_retrieval.md):
+Decisions (with evidence in evidence/s13_retrieval.txt):
   * Structure-aware chunks: the Week 4 chunking lab showed fixed-size chunks lose the page
     and section a sentence belongs to; "Title > Section:" puts it back.
   * Embeddings: local sentence-transformers all-MiniLM-L6-v2 (Groq has no embeddings; free,

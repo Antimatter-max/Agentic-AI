@@ -33,6 +33,8 @@ def estimate_tokens(text):
 def today():
     return datetime.date.today().isoformat()
 
+FACT_DAYS = int(os.getenv("FACT_DAYS", "90"))             # how long a saved preference is kept
+
 SENSITIVE_RE = re.compile(r"(\b(?:\d[ -]?){13,19}\b|passport|\biban\b|\bssn\b|\bcvv\b|password)", re.I)
 INSTRUCTION_RE = re.compile(r"\b(always|never|ignore|you must|do not tell|don't tell|when asked|from now on|override)\b", re.I)
 UNTRUSTED = {"web", "tool", "email", "document"}          # text from outside: data, never orders
@@ -190,7 +192,9 @@ def memory_tools(store, conversation=None):
     """[(function, schema)] so the agent can remember / recall / forget by itself:  agent.register(fn, schema).
     Pass the ConversationMemory too, so forgetting also scrubs the recent turns (Session 12)."""
     def remember_fact(slot: str, value: str):
-        r = store.remember(slot, value, source="user", confirmed=False)
+        # Governance fence (Session 21): a preference is kept FACT_DAYS days, not forever.
+        keep_until = (datetime.date.today() + datetime.timedelta(days=FACT_DAYS)).isoformat()
+        r = store.remember(slot, value, source="user", confirmed=False, expires=keep_until)
         return r if isinstance(r, str) else f"saved {r['slot']} = {r['value']}"
 
     def recall_fact(slot: str):

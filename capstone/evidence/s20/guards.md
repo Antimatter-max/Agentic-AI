@@ -9,7 +9,7 @@ are free and a prompt cannot talk them out of it.
 |---|---|---|
 | An input check | size limit (1,500 chars), injection signs, scope (travel words), card and passport numbers redacted | `guards.check_input` |
 | An approval step | `book_item` (spends money) needs a human yes; the approval log records the tool, args, decision and **who** | `kit_agent.py`, `project.human_approver` |
-| A limit | 10 steps, 14 tool calls, 90 s and ~20,000 tokens per run; repeat guard on tool + args; kill switch `AGENT_KILL_SWITCH=1` | `kit_agent.Budget`, `project.make_agent` |
+| A limit | 12 steps, 16 tool calls, 120 s and ~20,000 tokens per run; repeat guard on tool + args; kill switch `AGENT_KILL_SWITCH=1` | `kit_agent.Budget`, `project.make_agent` |
 
 ## The five places
 | Place | Guard | Kind |

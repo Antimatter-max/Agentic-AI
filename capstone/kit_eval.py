@@ -48,13 +48,19 @@ def run_eval(make_agent, tasks_path="golden_tasks.json", label="run", out="eval_
     for t in tasks:
         agent = make_agent()
         t0 = time.time()
-        answer = runner(agent, t["goal"]) if runner else agent.run(t["goal"])
-        reasons = check_task(t, answer, agent)
+        try:                                   # mine: one failing task (e.g. a 429) must not lose the run
+            answer = runner(agent, t["goal"]) if runner else agent.run(t["goal"])
+            reasons = check_task(t, answer, agent)
+        except Exception as e:
+            answer, reasons = f"error: {type(e).__name__}: {e}", [f"crashed: {type(e).__name__}"]
+            agent.report.setdefault("stop_reason", "crashed")
         rows.append({"id": t["id"], "type": t.get("type", ""), "passed": not reasons,
                      "reasons": reasons, "steps": agent.report.get("steps"),
                      "tool_calls": agent.report.get("tool_calls"),
                      "stop": agent.report.get("stop_reason"),
-                     "seconds": round(time.time() - t0, 2)})
+                     "seconds": round(time.time() - t0, 2),
+                     "answer": str(answer)[:800],
+                     "tools": [s["action"] for s in agent.trace if s.get("action")]})
     passed = sum(r["passed"] for r in rows)
     summary = {"label": label, "passed": passed, "total": len(rows),
                "pass_rate": round(passed / len(rows), 2) if rows else 0,

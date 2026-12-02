@@ -142,8 +142,9 @@ def test_budgets_and_repeat_guard():
     assert a.report["stop_reason"] == "repeat_guard"
     a = make_agent(journal_path=tmp(), budget=Budget(max_steps=2),
                    client=Scripted([[("search_hotels", {"city": "Doha", "nights": n})] for n in (1, 2, 3)]))
-    a.run("x")
+    out = a.run("x")
     assert a.report["stop_reason"] == "step_budget"
+    assert "found so far" in out and "search_hotels" in out          # a partial answer, not nothing
 
 
 # ------------------------------------------------------------------ memory

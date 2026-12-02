@@ -129,6 +129,10 @@ class ProjectAgent:
                        "stop_reason": None, "tools_used": []}
 
         def finish(reason, answer):
+            if reason.endswith("budget") and self.evidence():   # mine: never leave the user with nothing
+                found = "\n".join(f"- {e[:200]}" for e in self.evidence()[-4:])
+                answer = (f"{answer} I did not finish, but this is what I found so far:\n{found}\n"
+                          "Ask me again with a narrower question to continue.")
             self.report["stop_reason"] = reason
             self.report["seconds"] = round(time.time() - start, 2)
             return answer

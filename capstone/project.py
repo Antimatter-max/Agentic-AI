@@ -71,7 +71,7 @@ def make_agent(approve=None, budget=None, client=None, use_mcp=None, store=None,
     """A FRESH agent with every tool registered."""
     use_mcp = (os.getenv("USE_MCP", "0") == "1") if use_mcp is None else use_mcp
     agent = ProjectAgent(system=system_prompt(store, memory), approve=approve, client=client,
-                         budget=budget or Budget(max_steps=10, max_tool_calls=14, max_seconds=90),
+                         budget=budget or Budget(max_steps=12, max_tool_calls=16, max_seconds=120),
                          verbose=verbose)
     S = tools.SCHEMAS
     if use_mcp:

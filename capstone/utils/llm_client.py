@@ -106,7 +106,8 @@ class LLMClient:
             self.client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         elif self.provider == "groq":
             from groq import Groq
-            self.client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+            self.client = Groq(api_key=os.getenv("GROQ_API_KEY"),
+                               max_retries=int(os.getenv("LLM_MAX_RETRIES", "6")))  # mine: waits out 429s (retry-after)
         elif self.provider == "ollama":
             # Ollama exposes an OpenAI-compatible endpoint, so we reuse the SDK.
             from openai import OpenAI

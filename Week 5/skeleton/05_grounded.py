@@ -25,7 +25,8 @@ def cited_ids(answer):
     # TODO 1 - find every [id] in the answer.
     # HINT:  re.findall(r"\[([^\]]+)\]", answer)     # finds the text between [ and ]
     ids = []
-    for group in re.findall(r"\[([^\]]+)\]", answer or ""):
+    answer = (answer or "").replace("\u3010", "[").replace("\u3011", "]")   # mine: 【id】 from gpt-oss
+    for group in re.findall(r"\[([^\]]+)\]", answer):
         ids += [i.strip() for i in group.split(",") if i.strip()]     # also handles [a, b]
     return ids
 

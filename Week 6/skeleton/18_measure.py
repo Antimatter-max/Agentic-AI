@@ -130,6 +130,7 @@ def routed_right(task, result):
 #        return bool(cited) and all(c in results for c in cited)
 def is_grounded(task, result):
     reply, results = result.get("reply", "") or "", result.get("results", "") or ""
+    reply = reply.replace("\u3010", "[").replace("\u3011", "]")   # gpt-oss cites with 【id】 brackets
     if "don't know" in reply.lower().replace("\u2019", "'"):
         return True                                     # an honest abstention is a correct answer
     if result.get("escalated") and not re.findall(r"\[([^\]]+)\]", reply):

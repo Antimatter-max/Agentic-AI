@@ -1,0 +1,46 @@
+# generated 2026-12-02 05:37 by evidence/make_live_evidence.py (model: openai/gpt-oss-120b, embeddings: hash)
+USER: I have 2500 AED for 2 nights in Muscat leaving 2026-12-09. What is the cheapest flight plus hotel?
+  routed to: plan
+
+  ANSWER: **Cheapest option (within 2500 AED budget)**  
+
+| Item | ID | Price (AED) |
+|------|----|-------------|
+| Flight (Dubai → Muscat, 2026‑12‑09) | **FL‑MCT‑102** | **391.14 AED** |
+| Hotel (2 nights in Muscat) | **HT‑MCT‑01 – Corniche Inn (3★)** | **610.56 AED** |
+| **Total** | | **1001.70 AED** |
+
+This combination gives you the lowest total cost while covering the flight and two nights of accommodation.
+
+---
+
+**Details**
+
+- **Flight FL‑MCT‑102** (Oman Wings) departs Dubai at 18:45 on 2026‑12‑09. The fare is 41 OMR, which converts to **391.14 AED**.  
+- **Hotel HT‑MCT‑01** (Corniche Inn, 3‑star) costs 32 OMR per night. For 2 nights the total is 64 OMR, which converts to **610.56 AED**.  
+
+Both items together total **1001.70 AED**, well under your 2500 AED budget.
+
+---
+
+HANDOFF {"items":["FL-MCT-102","HT-MCT-01"],"total_aed":1001.70}
+
+USER: Book those for me.
+  routed to: book
+
+  ANSWER: I’m ready to book the two items from your hand‑off note, but I need a clear, explicit confirmation from you before proceeding.
+
+**Items to book**
+
+1. Flight FL‑MCT‑102  
+2. Hotel HT‑MCT‑01  
+
+Please reply with “Yes, book both” (or confirm each item individually) so I can complete the bookings and give you the BK‑references.
+
+USER: How much is a checked bag on Gulf Hop?
+  routed to: policy
+
+  ANSWER: Checked baggage isn’t included on Gulf Hop economy fares and costs 95 AED per 20 kg bag each way when added online【02_baggage#1】.
+
+hand-off note from the planner: {"items": ["FL-MCT-102", "HT-MCT-01"], "totalaed": 1001.7}
+total time: 8.0 s

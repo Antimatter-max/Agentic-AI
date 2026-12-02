@@ -1,0 +1,2 @@
+# generated 2026-12-02 06:09 by evidence/make_live_evidence.py (model: openai/gpt-oss-120b, embeddings: local)
+trace sent to project 'uae-trip-planner'; open it in LangSmith (LangSmithError getting the url)

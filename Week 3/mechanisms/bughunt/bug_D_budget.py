@@ -15,7 +15,8 @@ def run(max_steps=10, max_tool_calls=3):
     tool_calls, ran = 0, []
     for step in range(1, max_steps + 1):
         name, args = next(CALLS)
-        if tool_calls > max_tool_calls:          # COST GUARD
+        # FIXED: ">" let a 4th call through (3 > 3 is False). Stop once we have used 3.
+        if tool_calls >= max_tool_calls:         # COST GUARD
             return ran, "tool_budget"
         ran.append(name)                         # ... the tool runs ...
         tool_calls += 1

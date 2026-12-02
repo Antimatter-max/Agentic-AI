@@ -5,7 +5,9 @@ No API key. Run:  python mechanisms/bughunt/bug_C_approval_gate.py
 RULES: first 4 minutes - NO AI. Find the ONE bug (line + why + one-line fix) before asking anything.
 """
 
-RISKY = {"refund", "send_email"}                 # tools that need a human "yes"
+# FIXED: the set said "refund" but the tool is registered as "issue_refund", so the
+# gate never matched. A name typo in an allow/deny list silently opens the gate.
+RISKY = {"issue_refund", "send_email"}           # tools that need a human "yes"
 LOG = []
 
 

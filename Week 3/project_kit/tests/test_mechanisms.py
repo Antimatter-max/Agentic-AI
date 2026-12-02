@@ -32,11 +32,13 @@ BUGS = {  # file: (symptom text in buggy output, (bug, fix), text expected after
 
 
 def test_bug_symptoms_and_fixes():
+    # In my repo the five bug files are already FIXED, so the planted symptom must be gone
+    # and the "after" text must show. (The course version checked the symptom first.)
     for f, (symptom, patch, after) in BUGS.items():
         path = os.path.join(ROOT, "bughunt", f)
-        assert symptom in run(path), f"{f}: symptom missing"
-        out = run(path, patch)
-        assert after in out, f"{f}: fix did not work -> {out}"
+        out = run(path)
+        assert after in out, f"{f}: fix not in place -> {out}"
+        assert symptom not in out.split("SYMPTOM")[0], f"{f}: symptom still present"
 
 
 def _drive(args, answers, cwd):

@@ -15,9 +15,14 @@ I also added `NO_APP=1` to skip the Gradio window for terminal-only runs.
   FAISS stores only vectors (row numbers -> my list); Chroma stores ids + text + vectors and
   answers with a cosine *distance*, so score = 1 - distance.
 - `03_rerank.py`: recall@3, keyword score, re-rank and the weight table are done.
-  > Fill in from the live run (needs `EMBED_PROVIDER=local`):
-  > vector only _/10, re-ranked (0.25) _/10, weight table: 0 _, 0.25 _, 0.5 _, 0.75 _, 1.0 _.
-  > **Which question got worse when keywords counted more, and why?** _
+  Live run (local all-MiniLM-L6-v2): vector only **8/10** (misses "The display says E-4210" at
+  rank 25 and "What is part PN-30471?" at rank 4); re-ranked at 0.25 **9/10** (the part number is
+  rescued by the exact keyword). Weight table: 0.00 8, 0.25 9, 0.50 7, 0.75 7, 1.00 5.
+  **Which question got worse when keywords counted more, and why?** The script prints only the
+  totals, so this is my reading, not a printed result: the plain-language questions such as "Can I get
+  my money back?" share no words with the refund chunk, so as the keyword share grows, chunks that
+  repeat common words ("my", "get", product names) outrank it. Keywords rescue codes like PN-30471
+  and hurt paraphrases: a small weight (0.25) gets the benefit without the cost.
 
 ## Session 15
 - `04_search_agent.py`: the tool description says when to use it and what it returns; five

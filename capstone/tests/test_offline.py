@@ -160,6 +160,7 @@ def test_malformed_tool_call_is_fed_back():
     assert b.run("plan") == "Final answer."                          # an empty reply is not accepted
     from kit_eval import normalise
     assert normalise("FL\u2011MCT\u2011102") == "fl-mct-102"
+    assert "1639" in normalise("Total 1\u202f639.46 AED") and "1639" in normalise("1,639.46")
 
 
 # ------------------------------------------------------------------ memory

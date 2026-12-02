@@ -42,7 +42,8 @@ uses `FastMCP` from **mcp 1.x**, so install `"mcp<2"` (2.x renamed it).
   `is_grounded` ("I don't know" and a citation-free hand-off count as grounded; otherwise every
   cited id must be in the search results), `escalated_right` (escalated == must_escalate).
   Live run (Groq gpt-oss-120b, stand-in embeddings): **routing 5/6, grounded 5/6, escalation 5/6**,
-  4.7 s for all six. Verdict: do not ship.
+  4.7 s for all six. Verdict: do not ship. Re-run with local embeddings and the bracket fix:
+  **routing 5/6, grounded 6/6, escalation 5/6**, 5.8 s. G6 is still sent to warranty.
   - G6 ("asked twice ... been ignored") went to warranty, so it was neither routed nor escalated
     right: the supervisor saw "warranty" and missed the complaint. Fix I would make: a code rule
     before the model ("asked twice", "ignored", "complaint" -> escalate), as the capstone does.

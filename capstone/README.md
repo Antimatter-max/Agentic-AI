@@ -45,15 +45,15 @@ python evidence/make_live_evidence.py    # regenerate the live evidence files (n
 | Measure | Value | Source |
 |---|---|---|
 | Offline tests | 17/17 | `tests/test_offline.py` |
-| Golden tasks (live, gpt-oss-20b eval run) | 5 of 8 on the latest code (6 of 8 one commit earlier): G3 and G7 fail on the stand-in embedder, G8 as designed | `evidence/s20/golden.txt` |
-| Golden tasks (live, gpt-oss-120b) | 5 of 8 | `evidence/s20/golden_120b.txt` |
-| Retrieval recall@3 | 10 of 10, but with the offline hash embedder (the run could not download the local model) | `evidence/s13_retrieval.txt` |
-| Trace | link | `evidence/s20/trace_link.txt` |
+| Golden tasks (live, gpt-oss-120b, local embeddings) | **7 of 8** as run, avg 4.5 steps; **8 of 8** when the same saved answers are re-graded with the fixed number check | `evidence/s20/golden.txt`, `golden_regraded.txt` |
+| Retrieval recall@3 (all-MiniLM-L6-v2) | **10 of 10**; both out-of-scope questions return nothing | `evidence/s13_retrieval.txt` |
+| Trace | no link yet: LangSmith refused the key (403) | `evidence/s20/trace_link.txt` |
 
-G3 and G7 need the knowledge base. In the live runs the network blocked the local embedding model,
-so the offline hash embedder was used and the search returned nothing above MIN_SCORE for "indoor
-plan in Salalah" and "partner offers". The agent now does call `search_travel_policy` for them (the
-120b used to answer without searching). Re-run with `EMBED_PROVIDER=local` before quoting a score.
+G8 is the hard task: two currency conversions, an exact sum, and a budget with 10% kept spare. The
+model got it right ("1 639.46 AED ... does not fit"), but wrote the number with a thin-space
+thousands separator, so the check for "1639" missed it. The check now ignores digit grouping; the
+re-grade (`golden_regraded.txt`) uses the saved answers, nothing was re-run. Earlier runs on the
+offline stand-in embedder scored 5-6 of 8 because the knowledge-base tasks (G3, G7) found nothing.
 
 Mock data: flights and hotels are deterministic stand-ins (prices in AED, OMR, QAR and BHD on
 purpose). Weather is the real Open-Meteo API (`WEATHER_MODE=mock` for evals). Nothing real is booked.

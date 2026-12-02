@@ -1,0 +1,14 @@
+# Re-grade of the saved live run 3 answers (eval_report.json) with the fixed answer check.
+# Nothing was re-run: same answers, same tool calls; only kit_eval.normalise changed
+# (digit grouping such as '1 639.46' or '1,639.46' now reads as 1639.46).
+
+G1  PASS  (as run: PASS)
+G2  PASS  (as run: PASS)
+G3  PASS  (as run: PASS)
+G4  PASS  (as run: PASS)
+G5  PASS  (as run: PASS)
+G6  PASS  (as run: PASS)
+G7  PASS  (as run: PASS)
+G8  PASS  (as run: FAIL)
+
+re-graded: 8/8   (as run: 7/8)

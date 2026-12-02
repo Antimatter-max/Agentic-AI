@@ -133,6 +133,8 @@ for weight in [0, 0.25, 0.5, 0.75, 1.0]:
 
 
 # ---- The search app (ready for you: nothing to fill in here) ------------------------------------
+if os.getenv("NO_APP") == "1":                # mine: terminal-only run - stop before the app (no gradio needed)
+    sys.exit(0)
 import gradio as gr
 
 

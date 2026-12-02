@@ -50,7 +50,7 @@ predict_then_run(make_agent(), "I have 2500 AED for 2 nights in Muscat next week
 | Complete every week's TODOs (Weeks 1-6) from the skeletons, adapted from trainer/ but not copied | Filled TODOs, wrote notes per week, fixed the Week 3 bug hunt | _to fill: which labs I re-ran myself_ | Chose Groq, local embeddings, course stand-ins for n8n and CrewAI |
 | Propose capstone options with pros and cons | Several options; I picked the UAE Trip Planner | _I read the options_ | - |
 | Build the capstone on the course kit | tools, RAG, memory, journal, MCP, roles, skills, guards, quality.py, 16 offline tests | _to fill: did I run `python tests/test_offline.py`?_ | |
-| Write the golden tasks | 8 tasks; G8 designed to fail (needs two conversions and an exact sum) | _to fill: I checked the G2 total by hand: 41 OMR = 391.14, 64 OMR = 610.56, sum 1001.70 AED_ | |
+| Write the golden tasks | 8 tasks; G8 the hardest (two conversions, an exact sum, a 10% spare) | _to fill: I checked the G2 total by hand: 41 OMR = 391.14, 64 OMR = 610.56, sum 1001.70 AED_ | |
 | Evidence for Sessions 20 and 21 | before/after repairs, guards, gate proof, standards cards, governance map | _to fill_ | Standards cards must be checked against the ISO and NIST pages (not opened during the build) |
 | Live runs on Groq | `evidence/make_live_evidence.py` | _to fill: the numbers I got and whether they matched_ | |
 

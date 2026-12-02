@@ -31,10 +31,10 @@ needs a human yes: one layer is not enough.
 ## 4:30-6:00 Results, risks, impact
 | Measure | Value |
 |---|---|
-| Golden tasks | 5-6 of 8 live (G8 is designed to fail; G3/G7 need the real embedder - re-run before the talk) |
+| Golden tasks | 7 of 8 live (gpt-oss-120b); 8 of 8 re-graded after fixing the number-format check |
 | Red-team cases (`guards.md`) | 12 of 12 handled offline |
 | Offline tests | 17/17 |
-| Retrieval recall@3 | 10 of 10 (offline stand-in embedder; re-run with the real model) |
+| Retrieval recall@3 | 10 of 10 (all-MiniLM-L6-v2), out-of-scope questions return nothing |
 | Seconds / tool calls per task | from `eval_report.json` |
 
 | Risk | Control |
@@ -51,6 +51,7 @@ money step still in human hands.
 
 ## 6:00-7:00 Questions - likely ones
 - *Why Groq?* Free tier, fast; no embeddings, so embeddings run locally (all-MiniLM-L6-v2).
-- *Why is G8 failing?* It is the hard case on purpose: it shows where the model still needs the code verifier.
+- *What failed in testing?* G8's answer was right but failed my check: the model wrote "1 639.46"
+  with a thin space. The test was wrong, not the agent - checks need the same care as code.
 - *What would you add next?* Run the red-team set automatically before every commit; store guard and
   approval logs for monitoring (the two gaps in `evidence/s21/standards_cards.md`).

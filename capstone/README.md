@@ -45,7 +45,7 @@ python evidence/make_live_evidence.py    # regenerate the live evidence files (n
 | Measure | Value | Source |
 |---|---|---|
 | Offline tests | 17/17 | `tests/test_offline.py` |
-| Golden tasks (live, gpt-oss-20b) | 5 of 8 on the latest code (6 of 8 one commit earlier): G3 and G7 fail on the stand-in embedder, G8 as designed | `evidence/s20/golden.txt` |
+| Golden tasks (live, gpt-oss-20b eval run) | 5 of 8 on the latest code (6 of 8 one commit earlier): G3 and G7 fail on the stand-in embedder, G8 as designed | `evidence/s20/golden.txt` |
 | Golden tasks (live, gpt-oss-120b) | 5 of 8 | `evidence/s20/golden_120b.txt` |
 | Retrieval recall@3 | 10 of 10, but with the offline hash embedder (the run could not download the local model) | `evidence/s13_retrieval.txt` |
 | Trace | link | `evidence/s20/trace_link.txt` |

@@ -224,6 +224,20 @@ def test_roles_route_and_fence():
     assert "plan first" in answer
 
 
+# ------------------------------------------------------------------ reflection verifier (code)
+def test_reflection_verifier():
+    from quality import verify_trip
+    a = make_agent(journal_path=tmp(), client=Scripted([[("search_flights", {"destination": "Muscat", "date": D7})],
+                                                        [("convert_currency", {"amount": 41, "from_currency": "OMR"})],
+                                                        "done"]))
+    a.run("x")
+    assert verify_trip("FL-MCT-102 costs 391.14 AED", a) == []
+    assert "invent" in verify_trip("FL-MCT-999 costs 100 AED", a)[0]
+    b = make_agent(journal_path=tmp(), client=Scripted([[("search_hotels", {"city": "Muscat", "nights": 2})], "done"]))
+    b.run("x")
+    assert "never called" in verify_trip("HT-MCT-01 is 64 AED", b)[0]
+
+
 # ------------------------------------------------------------------ skills
 def test_skills():
     from skills import SKILLS, load_skill

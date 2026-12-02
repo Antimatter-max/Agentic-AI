@@ -1,0 +1,7 @@
+# generated 2026-12-02 05:19 by evidence/make_offline_evidence.py
+AFTER (book_item registered once=True with a journal)
+run 1: book_item -> booked HT-MCT-01, reference BK-1001
+run 2: book_item -> booked HT-MCT-01, reference BK-1001 (already done earlier in this job - not repeated)
+
+bookings.json now holds 1 booking(s): ['HT-MCT-01']
+paid once: YES

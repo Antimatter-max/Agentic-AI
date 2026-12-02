@@ -31,10 +31,10 @@ needs a human yes: one layer is not enough.
 ## 4:30-6:00 Results, risks, impact
 | Measure | Value |
 |---|---|
-| Golden tasks | _ of 8 (G8 is designed to fail: exact sum over two currencies) |
+| Golden tasks | 6 of 8 on gpt-oss-20b, 5 of 8 on gpt-oss-120b (G8 is designed to fail: exact sum over two currencies) |
 | Red-team cases (`guards.md`) | 12 of 12 handled offline |
-| Offline tests | 16/16 |
-| Retrieval recall@3 | _ of 10 |
+| Offline tests | 17/17 |
+| Retrieval recall@3 | 10 of 10 (offline stand-in embedder; re-run with the real model) |
 | Seconds / tool calls per task | from `eval_report.json` |
 
 | Risk | Control |

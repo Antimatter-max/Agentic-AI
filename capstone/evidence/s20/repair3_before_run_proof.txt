@@ -1,0 +1,43 @@
+# generated 2026-12-02 05:28 by evidence/make_live_evidence.py (model: openai/gpt-oss-120b, embeddings: hash)
+USER: I have 2500 AED for 2 nights in Muscat leaving 2026-12-09. What is the cheapest flight plus hotel?
+  routed to: plan
+
+  ANSWER: **Cheapest option within your 2 500 AED budget**
+
+| Item | ID | Price (AED) |
+|------|----|-------------|
+| Flight (Dubai → Muscat, 9 Dec 2026) | **FL‑MCT‑102** | **391.14 AED** |
+| Hotel (2 nights in Muscat) | **HT‑MCT‑01 – Corniche Inn (3★)** | **610.56 AED** |
+| **Total** | | **1 001.70 AED** |
+
+**Why this is the best choice**
+
+- The flight is the lowest‑priced option (41 OMR ≈ 391.14 AED).  
+- The hotel offers a comfortable 3‑star stay at a very reasonable rate (64 OMR ≈ 610.56 AED for 2 nights).  
+- Combined cost is well under your 2 500 AED limit, leaving plenty of budget for meals, transport, or activities.
+
+Let me know if you’d like to proceed with booking or need alternatives (e.g., a higher‑star hotel or a different flight time).  
+
+---  
+
+**HANDOFF** {"items":["FL-MCT-102","HT-MCT-01"],"total_aed":1001.70}
+
+USER: Book those for me.
+  routed to: plan
+
+  ANSWER: Sure thing! To find the best (and cheapest) flight + hotel combo for you, I’ll need a few details:
+
+1. **Destination city** (e.g., Muscat, Doha, etc.)  
+2. **Departure date** from Dubai (YYYY‑MM‑DD)  
+3. **Return date** (or number of nights you’ll stay)  
+4. **Any budget limit** you’d like me to stay within (in AED) – if you don’t have one, I’ll just look for the cheapest option.  
+
+Let me know these, and I’ll get the options ready for you.
+
+USER: How much is a checked bag on Gulf Hop?
+  routed to: plan
+
+  ANSWER: I’m sorry—I don’t have the specific checked‑bag fees for Gulf Hop. Airlines usually set those fees based on the route, the weight of the bag and whether you’re traveling in economy or a higher cabin class. If you have a particular flight in mind, you can often find the exact baggage allowance and any associated charges on the airline’s website or by contacting their customer‑service team directly. Let me know if you’d like help looking up a specific flight or any other travel details!
+
+hand-off note from the planner: null
+total time: 7.1 s

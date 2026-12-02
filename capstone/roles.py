@@ -38,7 +38,15 @@ RULES = {
 
 
 @traceable(name="supervisor")
-def route(client, text):
+def route(client, text, has_handoff=False):
+    # mine: cheap code rules first (the live run sent "Book those for me." and a baggage
+    # question to the planner); the model only decides what the rules cannot.
+    t = (text or "").lower()
+    if re.search(r"\b(book|reserve)\b", t) and (has_handoff or re.search(r"\b(FL|HT)-[A-Z]{3}-\d+", text, re.I)):
+        return "book"
+    if re.search(r"\b(visa|bag|baggage|luggage|refund|cancel\w*|offers?|policy|entry permit)\b", t) \
+            and not re.search(r"\b(cheapest|budget|nights?|price of)\b", t):
+        return "policy"
     word = (client.get_completion(text, system_message=SUPERVISOR, temperature=0.0, max_tokens=5) or "")
     word = word.strip().lower().strip(".")
     return word if word in ROUTES else "plan"            # safe default: planning only reads
@@ -53,7 +61,8 @@ def make_role(role, client=None, approve=None):
 
 
 def parse_handoff(text):
-    m = re.search(r"HANDOFF\s*(\{.*\})", text or "", re.S)
+    clean = re.sub(r"[*_`]+", "", text or "")              # mine: "**HANDOFF** {...}" from markdown
+    m = re.search(r"HANDOFF\s*:?\s*(\{.*\})", clean, re.S)
     try:
         note = json.loads(m.group(1)) if m else None
     except ValueError:
@@ -69,7 +78,7 @@ def desk(text, client=None, approve=None, last_handoff=None):
     """Returns (answer, route, handoff). last_handoff is the planner's note from the previous turn."""
     from utils.llm_client import LLMClient
     client = client or LLMClient()
-    r = route(client, text)
+    r = route(client, text, has_handoff=bool(last_handoff))
     if r == "policy":
         return make_role("researcher", client).run(text), r, last_handoff
     if r == "book":
@@ -79,7 +88,7 @@ def desk(text, client=None, approve=None, last_handoff=None):
         allowed = {i.upper() for i in last_handoff["items"]}
 
         def book_from_note(item_id: str):           # a FENCE: only ids in the hand-off note
-            if str(item_id).strip().upper() not in allowed:
+            if re.sub("[\u2010-\u2015\u2212]", "-", str(item_id)).strip().upper() not in allowed:
                 return f"error: {item_id} is not in the hand-off note; ask the user to re-plan"
             return tools.book_item(item_id)
         booker.functions["book_item"] = book_from_note

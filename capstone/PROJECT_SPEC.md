@@ -70,5 +70,5 @@ Real payments and real airline/hotel inventory, multi-city trips, visas beyond t
 user accounts. Bookings are written to a local `bookings.json`.
 
 ## 8. Definition of done
-Offline tests 16/16 (`python tests/test_offline.py`); live eval passes at least 6 of the 7
+Offline tests 17/17 (`python tests/test_offline.py`); live eval passes at least 6 of the 7
 expected-pass golden tasks (`eval_report.json`), with a saved trace and a LangSmith link.

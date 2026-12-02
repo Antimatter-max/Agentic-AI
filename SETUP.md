@@ -20,9 +20,11 @@ The course README points to a `SETUP.md` that is not in the course repo; this is
 4. **Check:** `python "Week 1/skeleton/00_setup_check.py"` should print `[OK] Success!`.
 
 ## Provider notes
-- Every chat and tool-calling lab runs on **Groq** (`llama-3.3-70b-versatile`).
+- Every chat and tool-calling lab runs on **Groq**. The course default `llama-3.3-70b-versatile`
+  has been retired on Groq (a 404), so `.env` sets `LLM_MODEL=openai/gpt-oss-120b`, which passed
+  all the Week 1-3 labs in a live run.
 - **Groq has no embeddings endpoint.** Retrieval code here uses a local
   `sentence-transformers` model (`all-MiniLM-L6-v2`) via `EMBED_PROVIDER=local`.
   Scores differ from the trainer's OpenAI numbers; the ranking logic is the same.
-- The free Groq tier has a daily token cap. For large eval runs set
-  `LLM_MODEL=llama-3.1-8b-instant`.
+- The free Groq tier has a tokens-per-minute and a daily cap. The capstone's `run_eval.py` uses
+  `EVAL_LLM_MODEL` (default `openai/gpt-oss-20b`) so a full golden-task run stays under it.

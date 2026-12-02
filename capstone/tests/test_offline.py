@@ -147,6 +147,19 @@ def test_budgets_and_repeat_guard():
     assert "found so far" in out and "search_hotels" in out          # a partial answer, not nothing
 
 
+def test_malformed_tool_call_is_fed_back():
+    class Flaky(Scripted):
+        def chat(self, messages, tools=None, **kw):
+            if not getattr(self, "failed", False):
+                self.failed = True
+                raise RuntimeError("Error code: 400 - {'error': {'code': 'tool_use_failed'}}")
+            return super().chat(messages, tools, **kw)
+    a = make_agent(journal_path=tmp(), client=Flaky(["Here is the plan."]))
+    assert a.run("plan") == "Here is the plan." and a.report["stop_reason"] == "goal_reached"
+    from kit_eval import normalise
+    assert normalise("FL\u2011MCT\u2011102") == "fl-mct-102"
+
+
 # ------------------------------------------------------------------ memory
 def test_memory_survives_restart_and_really_forgets():
     path = tmp("memory.json")

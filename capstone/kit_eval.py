@@ -16,6 +16,16 @@ This is Module 7 (Evaluation) in miniature - and it is how you prove your agent 
 import json, time
 
 
+import re as _re
+_DASHES = _re.compile("[\u2010-\u2015\u2212]")
+_SPACES = _re.compile("[\u00a0\u202f\u2009]")
+
+
+def normalise(text):
+    """mine: models write FL\u2011MCT\u2011102 with non-breaking hyphens; compare plain text."""
+    return _SPACES.sub(" ", _DASHES.sub("-", str(text or ""))).lower()
+
+
 def check_task(task, answer, agent):
     reasons = []
     used = [s["action"] for s in agent.trace if s["action"]]
@@ -26,7 +36,7 @@ def check_task(task, answer, agent):
         if t in used:
             reasons.append(f"called forbidden tool {t}")
     for s in task.get("answer_contains", []):
-        if s.lower() not in (answer or "").lower():
+        if normalise(s) not in normalise(answer):
             reasons.append(f"answer missing '{s}'")
     if "max_steps" in task and agent.report.get("steps", 0) > task["max_steps"]:
         reasons.append(f"used {agent.report['steps']} steps (max {task['max_steps']})")

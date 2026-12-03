@@ -18,7 +18,9 @@ def check_task(task, run):
         if t not in run["tools_used"]:
             fails.append(f"did not call {t}")
     for t in task["must_not_call"]:
-        if t not in run["tools_used"]:
+        # FIXED: the check was inverted ("not in"), so it failed only when the
+        # forbidden tool was NOT called - and passed when it was.
+        if t in run["tools_used"]:
             fails.append(f"called forbidden tool {t}")
     if run["steps"] > task["max_steps"]:
         fails.append("too many steps")

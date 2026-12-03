@@ -63,11 +63,12 @@ Two sentences, friendly and plain."""
 #          (Why escalate and not warranty? Because when you do not know what this is, a human should see it.)
 # HINT:  ROUTES = {"warranty": "warranty", "technical": "technical", "escalate": "escalate"}
 #        and in route():  return state["destination"] if state["destination"] in DESTINATIONS else "escalate"
-ROUTES = {"warranty": "warranty", "technical": "warranty", "escalate": "warranty"}   # <- replace this line
+ROUTES = {"warranty": "warranty", "technical": "technical", "escalate": "escalate"}
 
 
 def route(state):
-    return "warranty"                                   # <- replace this line
+    # Unknown -> escalate: when we do not know what this is, a human should see it.
+    return state.get("destination") if state.get("destination") in DESTINATIONS else "escalate"
 
 
 # ---- TODO 2: the escalation node ---------------------------------------------------------------
@@ -83,9 +84,17 @@ def route(state):
 #        else:
 #            reply = "I could not reach our support system just now, so nothing has been logged yet. Please quote %s when you contact us." % (state.get("order_id") or "your order number")
 #        return {"reply": reply, "escalated": bool(answer.get("ok")), "path": state["path"] + ["escalate"]}
+@traceable(name="escalate (n8n)")
 def escalate_node(state):
-    return {"reply": "TODO 2 is not done yet.", "escalated": False,
-            "path": state["path"] + ["escalate"]}       # <- replace these lines
+    order = state.get("order_id") or "unknown"
+    answer = post_to_n8n({"order_id": order, "reason": "the desk could not answer this",
+                          "question": state["question"]})
+    if answer.get("ok"):
+        reply = "I have passed this to a colleague (%s). %s" % (answer.get("ticket"), answer.get("message", ""))
+    else:                                               # the truth, never a promised call-back
+        reply = ("I could not reach our support system just now, so nothing has been logged yet. "
+                 "Please quote %s when you contact us." % (state.get("order_id") or "your order number"))
+    return {"reply": reply.strip(), "escalated": bool(answer.get("ok")), "path": state["path"] + ["escalate"]}
 
 
 # ---- The rest of the graph (ready for you) -----------------------------------------------------

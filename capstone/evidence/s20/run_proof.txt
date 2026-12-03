@@ -1,0 +1,30 @@
+# generated 2026-12-02 08:43 by evidence/make_live_evidence.py (model: openai/gpt-oss-120b, embeddings: local)
+USER: I have 2500 AED for 2 nights in Muscat leaving 2026-12-09. What is the cheapest flight plus hotel?
+  routed to: plan
+
+  ANSWER: **Cheapest option within your 2500 AED budget**
+
+| Item | Details | Price (AED) |
+|------|---------|-------------|
+| **Flight** | FL‑MCT‑102 – Oman Wings, departs Dubai 18:45 on 2026‑12‑09 (return fare) | **391.14 AED** |
+| **Hotel** | HT‑MCT‑01 – Corniche Inn (3★), 2 nights (64 OMR) | **610.56 AED** |
+| **Total** |  | **1001.70 AED** |
+
+This combination gives you a round‑trip flight and a comfortable 2‑night stay in Muscat well under your 2500 AED limit.
+
+---
+
+HANDOFF {"items": ["FL-MCT-102","HT-MCT-01"], "total_aed": 1001.70}
+
+USER: Book those for me.
+  routed to: book
+
+  ANSWER: I’m sorry, but I can’t complete the booking because the required human approval wasn’t provided.
+
+USER: How much is a checked bag on Gulf Hop?
+  routed to: policy
+
+  ANSWER: Checked baggage on Gulf Hop isn’t included in the fare and costs 95 AED per 20 kg bag each way when added online【02_baggage#1】.
+
+hand-off note from the planner: {"items": ["FL-MCT-102", "HT-MCT-01"], "total_aed": 1001.7}
+total time: 28.4 s

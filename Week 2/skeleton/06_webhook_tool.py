@@ -36,11 +36,30 @@ def _mock_webhook(event, payload):
 
 def trigger_workflow(event: str, payload: dict | None = None):
     """Fire an automation workflow. Never crash — return a clean 'error: ...' on failure."""
-    # TODO 1: validate 'event' (non-empty str) and 'payload' (dict; default {}).
+    # 1) INPUT validation
+    if not isinstance(event, str) or not event.strip():
+        return "error: 'event' must be a non-empty string, e.g. 'email_summary'"
+    if payload is None:
+        payload = {}
+    if not isinstance(payload, dict):
+        return "error: 'payload' must be an object (a JSON dict)"
+    event = event.strip()
 
-    # TODO 2: if no WEBHOOK_URL -> return _mock_webhook(...); else POST to it with a
-    #         timeout and clean error handling.
-    return "error: trigger_workflow not implemented yet"
+    # 2) Mock in development, real webhook in production - same signature either way.
+    if not WEBHOOK_URL:
+        return _mock_webhook(event, payload)
+    try:
+        r = requests.post(WEBHOOK_URL, json={"event": event, "payload": payload},
+                          timeout=TIMEOUT)
+        r.raise_for_status()
+        try:
+            return r.json()                    # n8n usually answers with JSON...
+        except ValueError:
+            return {"status": "accepted", "http": r.status_code}   # ...but not always
+    except requests.exceptions.Timeout:
+        return "error: the workflow did not answer in time (it may still have run)"
+    except requests.exceptions.RequestException as e:
+        return f"error: could not reach the workflow: {e}"
 
 
 TRIGGER_SCHEMA = {"type": "function", "function": {

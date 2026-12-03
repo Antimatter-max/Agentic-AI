@@ -8,7 +8,7 @@ Two steps, exactly as in 03_rerank.py:
   step 1  vector search          -> the 10 closest chunks (OpenAI embeddings)
   step 2  re-rank with keywords  -> mixed = 0.75 * vector score + 0.25 * keyword score, keep the best k
 """
-import re
+import os, re
 import numpy as np
 from utils.llm_client import LLMClient
 
@@ -27,7 +27,8 @@ class KnowledgeBase:
         self.chunks = chunks
         self.weight = weight
         self.candidates = candidates
-        self.client = LLMClient(provider="openai")           # embeddings always come from OpenAI
+        # mine: EMBED_PROVIDER=local uses sentence-transformers (Groq has no embeddings endpoint)
+        self.client = LLMClient(provider=os.getenv("EMBED_PROVIDER", "openai"))
         vectors = np.array(self.client.embed([c["text"] for c in chunks]))
         self.vectors = vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
 

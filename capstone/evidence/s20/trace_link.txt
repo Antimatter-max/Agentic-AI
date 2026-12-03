@@ -1,0 +1,2 @@
+# generated 2026-12-02 08:43 by evidence/make_live_evidence.py (model: openai/gpt-oss-120b, embeddings: local)
+https://apac.smith.langchain.com/o/76bdaacf-93a8-42a3-bf64-5f9eaf907608/projects/p/e42f3f8d-5805-47cb-b219-64c6334f73ec/trace/01a235ec-5073-7f71-9c48-1a81010f4423/run/01a235ec-5073-7f71-9c48-1a81010f4423?start_time=2026-12-02T08%3A43%3A29.267677%2B00%3A00

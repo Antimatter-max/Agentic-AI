@@ -101,12 +101,18 @@ class LLMClient:
     def __init__(self, provider=None):
         self.provider = (provider or os.getenv("LLM_PROVIDER", "openai")).lower()
 
-        if self.provider == "openai":
+        if self.provider in ("local", "hash"):
+            # MY ADDITION: embeddings without OpenAI (Groq has no embeddings endpoint).
+            #   local = sentence-transformers on this machine (free, private, no key)
+            #   hash  = a bag-of-words stand-in for offline tests only (not real meaning)
+            self.client = None
+        elif self.provider == "openai":
             from openai import OpenAI
             self.client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
         elif self.provider == "groq":
             from groq import Groq
-            self.client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+            self.client = Groq(api_key=os.getenv("GROQ_API_KEY"),
+                               max_retries=int(os.getenv("LLM_MAX_RETRIES", "6")))  # mine: waits out 429s (retry-after)
         elif self.provider == "ollama":
             # Ollama exposes an OpenAI-compatible endpoint, so we reuse the SDK.
             from openai import OpenAI
@@ -281,6 +287,23 @@ class LLMClient:
         Raises:
             NotImplementedError if the provider has no OpenAI-style embeddings (groq, anthropic, google).
         """
+        if self.provider == "local":
+            from sentence_transformers import SentenceTransformer
+            name = model or os.getenv("EMBED_MODEL") or "all-MiniLM-L6-v2"
+            if getattr(self, "_st_name", None) != name:
+                self._st, self._st_name = SentenceTransformer(name), name
+            texts = [texts] if isinstance(texts, str) else list(texts)
+            return self._st.encode(texts, normalize_embeddings=True).tolist()
+        if self.provider == "hash":
+            import hashlib, re as _re
+            texts = [texts] if isinstance(texts, str) else list(texts)
+            out = []
+            for t in texts:
+                v = [0.0] * 512
+                for w in _re.findall(r"[a-z0-9]+", t.lower()):
+                    v[int(hashlib.md5(w.encode()).hexdigest(), 16) % 512] += 1.0
+                out.append(v)
+            return out
         if self.provider not in DEFAULT_EMBED_MODELS:
             raise NotImplementedError(
                 f"embed() works with {tuple(DEFAULT_EMBED_MODELS)}; you set provider={self.provider!r}. "

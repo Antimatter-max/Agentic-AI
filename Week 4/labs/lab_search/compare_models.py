@@ -23,13 +23,18 @@ MODELS = [
     #   local, free, understands many languages:  provider "local",  model "paraphrase-multilingual-MiniLM-L12-v2"
     #   OpenAI (needs OPENAI_API_KEY, tiny cost):  provider "openai", model "text-embedding-3-small"
     #   Ollama (needs Ollama running):             provider "ollama", model "nomic-embed-text"
+    {"name": "multilingual", "provider": "local", "model": "paraphrase-multilingual-MiniLM-L12-v2",
+     "note": "local, free, 50+ languages (Arabic travellers)"},
 ]
 
 # ============================================================================
 #  YOUR FIX 2 - your decision (after you have run it)
 # ============================================================================
-MY_PICK = None          # YOUR FIX 2: the "name" of the model you would use for a support agent, e.g. "MiniLM"
-MY_REASON = ""          # YOUR FIX 2: at least 15 words. Use the numbers in the table AND at least two of: cost, privacy, language, size, speed.
+MY_PICK = "MiniLM"          # YOUR FIX 2: the "name" of the model you would use for a support agent, e.g. "MiniLM"
+MY_REASON = ("MiniLM and the multilingual model both found 10 of 10, but MiniLM kept the out-of-scope "
+             "question lowest (0.09 against 0.13), and it is the smallest and fastest, runs free on my laptop "
+             "so customer text stays private, and my support questions are in English. bge-small missed one "
+             "and scored the off-topic question 0.43, above MIN_SCORE.")          # YOUR FIX 2: at least 15 words. Use the numbers in the table AND at least two of: cost, privacy, language, size, speed.
 
 
 # ============================================================================

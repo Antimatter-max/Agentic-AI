@@ -33,7 +33,8 @@ from utils.n8n_kit import post_to_n8n, N8N_URL, USING
 # TODO 1 - build the payload. Send the order id, why we are escalating, and what the customer asked.
 # HINT:  return {"order_id": order_id, "reason": reason, "question": question}
 def escalation_payload(order_id, reason, question):
-    return {}                                           # <- replace this line
+    # Three stable field names: downstream workflow steps read exactly these.
+    return {"order_id": (order_id or "unknown").strip().upper(), "reason": reason, "question": question}
 
 
 # ---- TODO 2: the tool the agent will call ------------------------------------------------------
@@ -45,7 +46,12 @@ def escalation_payload(order_id, reason, question):
 #        return "ESCALATION FAILED: %s" % answer.get("error", "unknown")
 def escalate(order_id, reason, question):
     """Hand this case to a human through the n8n workflow. Returns one sentence."""
-    return "TODO 2 is not done yet: nothing was sent."  # <- replace this line
+    answer = post_to_n8n(escalation_payload(order_id, reason, question))
+    if answer.get("ok"):
+        line = "Escalated as %s to %s. %s" % (answer.get("ticket"), answer.get("queue"),
+                                             answer.get("message", ""))
+        return line.strip()
+    return "ESCALATION FAILED: %s" % answer.get("error", "unknown")
 
 
 # ---- TODO 3: what the agent is told when it fails ----------------------------------------------
@@ -57,7 +63,9 @@ def escalate(order_id, reason, question):
 # HINT:  FAILURE_RULE = ("If the escalation tool returns a sentence starting with ESCALATION FAILED, "
 #                        "do NOT tell the customer a human has been notified. Say that you could not "
 #                        "reach the support system, and give them the order id to quote.")
-FAILURE_RULE = ""                                       # <- replace this line
+FAILURE_RULE = ("If the escalation tool returns a sentence starting with ESCALATION FAILED, do NOT tell the "
+                "customer a human has been notified. Say that you could not reach the support system just now, "
+                "that nothing has been logged yet, and give them the order id to quote when they contact us.")
 
 
 # ---- Run it ------------------------------------------------------------------------------------

@@ -102,12 +102,20 @@ def get_elevation(city: str):
     if err:
         return err
     lat, lon, name = geo
-    # TODO 1: call ELEV_URL with latitude/longitude + a timeout; raise_for_status;
-    #         read 'elevation' (a list) from the JSON; validate it's present;
-    #         return f"{name}: {elev[0]} m above sea level". Catch Timeout,
-    #         RequestException, and (ValueError, KeyError, TypeError, IndexError),
-    #         returning a clean 'error: ...' string for each.
-    return "error: get_elevation not implemented yet"
+    try:
+        r = requests.get(ELEV_URL, params={"latitude": lat, "longitude": lon}, timeout=TIMEOUT)
+        r.raise_for_status()
+        elev = r.json().get("elevation")
+        # OUTPUT validation: the API answers a list (one value per coordinate pair).
+        if not isinstance(elev, list) or not elev or elev[0] is None:
+            return f"error: the elevation service returned no value for {name}"
+        return f"{name}: {elev[0]} m above sea level"
+    except requests.exceptions.Timeout:
+        return "error: the elevation service timed out, try again"
+    except requests.exceptions.RequestException as e:
+        return f"error: network/API problem: {e}"
+    except (ValueError, KeyError, TypeError, IndexError) as e:
+        return f"error: unexpected elevation response: {e}"
 
 
 TEMP_SCHEMA = {"type": "function", "function": {
@@ -123,7 +131,8 @@ ELEV_SCHEMA = {"type": "function", "function": {
 if __name__ == "__main__":
     agent = ToolAgent(system="You are a helpful assistant. Use the tools when needed; "
                              "take one step at a time.")
-    # TODO 2: register BOTH get_current_temperature and get_elevation with their schemas.
+    agent.register(get_current_temperature, TEMP_SCHEMA)
+    agent.register(get_elevation, ELEV_SCHEMA)
 
     answer = agent.run("Is Dubai hotter than London right now, and which city sits higher?")
     print("\nFINAL:", answer)

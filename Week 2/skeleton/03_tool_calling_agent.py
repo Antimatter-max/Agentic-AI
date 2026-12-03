@@ -54,14 +54,20 @@ class ToolAgent:
         messages.append({"role": "user", "content": goal})
 
         for step in range(1, MAX_STEPS + 1):
-            # TODO 1: ask the model for its next step (pass tools=self.schemas)
-            result = None  # replace this
+            # REASON: the model sees the whole conversation (its memory) + the tools.
+            result = self.client.chat(messages, tools=self.schemas)
 
-            # TODO 2: if not result.wants_tools: return result.text
+            # EVALUATE: no tool requested means the model is answering. Stop.
+            if not result.wants_tools:
+                return result.text
 
-            # TODO 3: append result.raw_message, then run each tool call and
-            #         append a {"role": "tool", "tool_call_id": ..., "content": ...}
-            pass
+            # ACT + OBSERVE: keep the request in history, then answer every call.
+            messages.append(result.raw_message)
+            for call in result.tool_calls:
+                output = self._run_tool(call)
+                print(f"[step {step}] {call.name}({call.arguments}) -> {output}")
+                messages.append({"role": "tool", "tool_call_id": call.id,
+                                 "content": str(output)})
 
         return "Stopped: reached the tool-step limit without a final answer."
 

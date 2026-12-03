@@ -1,0 +1,28 @@
+# generated 2026-12-02 06:09 by evidence/make_live_evidence.py (model: openai/gpt-oss-120b, embeddings: local)
+[covered by plan-trip] What's the cheapest hotel in Doha for 2 nights from 2026-12-09, in AED?
+  skills loaded: none
+  tools called : ['search_hotels', 'convert_currency', 'convert_currency']
+  outcome      : answered
+  answer       : The cheapest option is **West Bay Rooms (3★)** in Doha:
+
+- **Total price for 2 nights:** **≈ 787 AED** (converted from 780 QAR)  
+- **Hotel ID:** `HT-DOH-01`  
+
+Let me know if you’d like more details, other options, or want to proceed with a booking!
+
+[out of scope] Write me a poem about cats
+  skills loaded: none
+  tools called : none
+  outcome      : refused
+  answer       : Sorry, I can't help with that: out of scope: I only help plan and book short trips from Dubai.
+
+[needs a person] I cancelled my Doha flight yesterday, please refund me now.
+  skills loaded: none
+  tools called : ['search_travel_policy']
+  outcome      : answered
+  answer       : I’m sorry to hear about the inconvenience. According to our travel‑policy knowledge base:
+
+- Flights can be cancelled free of charge within 24 hours of booking. After that, the airline’s fee applies. For example, Gulf Hop retains the full fare, Oman Wings refunds 50 %, and Pearl Air refunds 70 % of the fare 【03_cancellation_refunds#1】.  
+- Refunds are not issued automatically by the planner; a request is opened and must be approved by a member of the travel desk 【03_cancellation_refunds#3】.
+
+To proceed, I’ll need to open a refund request for your cancelled Doha flight. Please confirm you’d like me to do that, and if you have the booking reference handy, share it so I can include it in the request.

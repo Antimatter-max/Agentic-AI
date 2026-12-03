@@ -17,7 +17,8 @@ def run(calls, max_steps=8):
     seen = {}
     done = []
     for step, (name, args) in enumerate(calls, 1):
-        key = name                                   # identify "the same call"
+        # FIXED: the key was the tool name alone, so 3 different skus looked like a repeat.
+        key = (name, tuple(sorted(args.items())))    # identify "the same call": tool + args
         seen[key] = seen.get(key, 0) + 1
         if seen[key] >= 3:                           # third time -> stop the agent
             return done, "repeat_guard"

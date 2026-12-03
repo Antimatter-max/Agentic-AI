@@ -42,7 +42,15 @@ for s in SERVERS:
 #                owner[tool["name"]] = server
 #        return owner
 def build_owners():
-    return {}                                           # <- replace this line
+    owner = {}
+    for server in SERVERS:                              # no hard-coded servers: loop over the list
+        for tool in server.tools:
+            if tool["name"] in owner:                   # two servers publishing one name = ambiguous
+                print("WARNING: %r is offered by %s and %s; keeping the first" %
+                      (tool["name"], owner[tool["name"]].name, server.name))
+                continue
+            owner[tool["name"]] = server
+    return owner
 
 
 OWNER = build_owners()
@@ -66,11 +74,15 @@ def tool_schemas():
 #        from langsmith import get_current_run_tree
 #        run = get_current_run_tree()
 #        if run: run.metadata.update({"server": server.name, "tool": name})
-# (no decorator yet - add it here)
+@traceable(name="mcp call", metadata={"boundary": "mcp"})
 def run_tool(name, arguments):
     server = OWNER.get(name)
     if server is None:
         return "NO_SUCH_TOOL: no connected server offers %r" % name
+    from langsmith import get_current_run_tree
+    run = get_current_run_tree()
+    if run:
+        run.metadata.update({"server": server.name, "tool": name})
     return server.call(name, **arguments)
 
 

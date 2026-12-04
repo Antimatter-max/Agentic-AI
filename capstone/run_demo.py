@@ -14,6 +14,7 @@ import os, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+from display import for_terminal
 from guards import guarded
 from kit_memory import ConversationMemory, FactStore
 from project import make_agent, human_approver, system_prompt
@@ -52,7 +53,7 @@ def main():
                     return reflect_and_run(agent, text)
                 return agent.run(text)
         out = guarded(goal, run, agent_fn=lambda: agent, log=guard_log)
-        print(f"\nPLANNER ({out['status']}): {out['answer']}")
+        print(f"\nPLANNER ({out['status']}):\n{for_terminal(out['answer'])}")
         if not team:
             agent.print_trace()
             print("REPORT:", agent.report)

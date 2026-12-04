@@ -260,6 +260,16 @@ def test_reflection_verifier():
     assert "never called" in verify_trip("HT-MCT-01 is 64 AED", b)[0]
 
 
+def test_terminal_display():
+    from display import for_terminal
+    md = ("**Plan**\n\n| Item | ID | AED |\n|---|---|---|\n| Flight | **FL\u2011MCT\u2011102** | **391.14** |\n"
+          "| **Total** | | **391.14** |\n\n**HANDOFF** {\"items\": [\"FL-MCT-102\"], \"total_aed\": 391.14}")
+    out = for_terminal(md)
+    assert "**" not in out and "|" not in out and "HANDOFF" not in out
+    assert "FL-MCT-102" in out and out.startswith("Plan")
+    assert tools.convert_currency(8000, "SAR") == "8000 SAR = 7834.40 AED"
+
+
 # ------------------------------------------------------------------ skills
 def test_skills():
     from skills import SKILLS, load_skill

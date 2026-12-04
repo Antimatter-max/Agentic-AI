@@ -49,7 +49,7 @@ HOTELS = [
 
 # Units of AED per 1 unit of currency. All four are pegged to the US dollar, so fixed
 # rates are accurate enough for a budget plan (and they keep the evals repeatable).
-RATES_TO_AED = {"AED": 1.0, "USD": 3.6725, "OMR": 9.5400, "QAR": 1.0089, "BHD": 9.7400}
+RATES_TO_AED = {"AED": 1.0, "USD": 3.6725, "OMR": 9.5400, "QAR": 1.0089, "BHD": 9.7400, "SAR": 0.9793}
 
 # Weather stand-in for WEATHER_MODE=mock: deterministic, so golden tasks are repeatable.
 MOCK_WEATHER = {"MCT": (31, 5), "DOH": (29, 0), "SLL": (24, 80), "BAH": (28, 10), "DXB": (30, 0)}
@@ -117,7 +117,7 @@ def search_hotels(city: str, nights: int):
 
 
 def convert_currency(amount: float, from_currency: str, to_currency: str = "AED"):
-    """Convert an amount between AED, USD, OMR, QAR and BHD."""
+    """Convert an amount between AED, USD, OMR, QAR, BHD and SAR."""
     try:
         amount = float(amount)
     except (TypeError, ValueError):
@@ -232,7 +232,7 @@ SCHEMAS = {
         "in local currency.", {"city": S("city, e.g. Muscat"),
                                "nights": {"type": "integer", "description": "1-14"}}, ["city", "nights"]),
     "convert_currency": _schema(
-        "convert_currency", "Convert an amount between AED, USD, OMR, QAR and BHD. Use it for "
+        "convert_currency", "Convert an amount between AED, USD, OMR, QAR, BHD and SAR. Use it for "
         "EVERY price not already in AED, before comparing with the budget.",
         {"amount": {"type": "number"}, "from_currency": S("e.g. OMR"), "to_currency": S("default AED")},
         ["amount", "from_currency"]),
